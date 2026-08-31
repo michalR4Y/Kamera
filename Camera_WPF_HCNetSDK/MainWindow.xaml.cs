@@ -1,16 +1,21 @@
 ﻿using CHCNetSDK;
+using NmeaParser;
+using NmeaParser.Messages;
 using NModbus;
+using SharpDX;
 using SharpDX.DirectInput;
 using System;
 using System.Collections.Generic;
 using System.Drawing;             // Podstawowa obsługa Bitmap
 using System.Drawing.Imaging;     // Obsługa formatów pikseli (np. Format24bppRgb)
+using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Net;
+using System.Net.Http;
 using System.Net.Mail;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Runtime.InteropServices; // Do pracy z pamięcią (Marshal, IntPtr)
 using System.Text;
 using System.Text.Encodings.Web;
@@ -25,6 +30,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Media.Media3D;
 using System.Windows.Navigation;
@@ -32,6 +38,7 @@ using System.Windows.Shapes;
 using static CHCNetSDK.CHCNet;
 using static CHCNetSDK.PlayCtrl;
 using static System.Diagnostics.Debug;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Camera_WPF_HCNetSDK
 {
@@ -45,7 +52,12 @@ namespace Camera_WPF_HCNetSDK
         public int CentralCamera_Id = -1;
         public int LeftCamera_Id = -1;
         public int RightCamera_Id = -1;
-
+        public int azymut_buffer_counter = 0;
+        public double[] azymut_buffer = new double[16];
+        public ushort dataToSend = 0;
+        public ushort dataToSend_J = 1;
+        public bool stateM1 = true;
+        public double azymut_result = 0.0;
         public IntPtr pUserCentral = new IntPtr();
         public IntPtr pUserLeft = new IntPtr();
         public IntPtr pUserRight = new IntPtr();
@@ -91,6 +103,11 @@ namespace Camera_WPF_HCNetSDK
         private DECCBFUN m_DecRightCameraCallback_HD; // Przechowuj delegata callbacku dekodowania
         private DECCBFUN m_DecThermoVisionCallback_HD; // Przechowuj delegata callbacku dekodowania
 
+        //WriteableBitmap CentralCameraWBMP = new WriteableBitmap(704, 576, 96, 96, PixelFormats.Bgr24, null);  // Kamera centralna
+        //WriteableBitmap LeftCameraWBMP = new WriteableBitmap(640, 512, 96, 96, PixelFormats.Bgr24, null);  // Kamera Lewa
+        //WriteableBitmap RightCameraWBMP = new WriteableBitmap(640, 512, 96, 96, PixelFormats.Bgr24, null);  // Kamera Prawa
+        //WriteableBitmap ThermoVisionWBMP = new WriteableBitmap(704, 576, 96, 96, PixelFormats.Bgr24, null);    // Termowizja
+
         WriteableBitmap CentralCameraWBMP = new WriteableBitmap(704, 576, 96, 96, PixelFormats.Bgr24, null);  // Kamera centralna
         WriteableBitmap LeftCameraWBMP = new WriteableBitmap(640, 512, 96, 96, PixelFormats.Bgr24, null);  // Kamera Lewa
         WriteableBitmap RightCameraWBMP = new WriteableBitmap(640, 512, 96, 96, PixelFormats.Bgr24, null);  // Kamera Prawa
@@ -118,27 +135,37 @@ namespace Camera_WPF_HCNetSDK
         private DirectInput directInput;
         private Joystick JoystickRight;
         private Joystick JoystickLeft;
-        private CancellationTokenSource ctsRight;
-        private CancellationTokenSource ctsLeft;
-
+        private CancellationTokenSource cts;
+        private CancellationTokenSource cts_modbus;
         private bool isListening = true;
 
         string DVRIPAddressCentralCamera = "192.168.1.64";
         string DVRIPAddressLeftCamera = "192.168.1.65";
         string DVRIPAddressrightCamera = "192.168.1.66";
         Int16  DVRPortNumber = Int16.Parse("8000");
-        string MyIPAddress = "192.168.1.105";
+        string MyIPAddress = "192.168.1.150";
         Int16  MyPortNumber = Int16.Parse("13000");
-        string DriverIPAddress = "192.168.1.105";
+        string DriverIPAddress = "192.168.1.150";
         Int16  DriverPortNumber = Int16.Parse("13001");
         string DVRUserName = "admin";
         string DVRPassword = "1qaz2wsx";
 
-        string ModBusIpAdress = "192.168.1.6"; // Adres IP Twojego urządzenia
+        private const string DeviceIp = "192.168.1.150";
+        private const int DevicePort = 13000;
+        private CancellationTokenSource cts_2;
+
+        string ModBusIpAdress = "192.168.1.6"; // Adres IP Twojego urządzenia lub 11
         int    ModBusIpPort = 502;                  // Port Modbus TCP
         byte   ModBusSlaveId = 1; // Identyfikator urządzenia (Unit ID)
-        ushort adresStartowy = 110;        // Od którego rejestru zaczynamy odczyt
-        ushort iloscRejestrów = 1;       // Ile kolejnych rejestrów chcemy pobrać
+        ushort adresStartowy = 20200;        // Od którego rejestru zaczynamy odczyt
+        ushort iloscRejestrów = 4;       // Ile kolejnych rejestrów chcemy pobrać
+
+        private bool Button_Day_Night_Central_LON = false;
+        private bool Button_Day_Night_Left_LON = false;
+        private bool Button_Day_Night_Right_LON = false;
+        private CancellationTokenSource _cts;
+
+        double nowyKat = 0;
 
         CHCNetSDK.CHCNet.NET_DVR_PREVIEWINFO lpPreviewInfoCentralCamera_HD = new CHCNetSDK.CHCNet.NET_DVR_PREVIEWINFO() // Kamera centralna
         {
@@ -236,18 +263,177 @@ namespace Camera_WPF_HCNetSDK
             byPreviewMode = 0
         };
 
+        public struct NmeaEmsiMessage
+        {
+            private string NmeaFrame;
+            private string Type;
+            private float x { get; set; } = 0;
+            private float y { get; set; } = 0;
+            private float z { get; set; } = 0;
+            public NmeaEmsiMessage(string parse_text)
+            {
+                NmeaFrame = parse_text;
+            }
+
+            public float read_x()
+            {
+                return x;
+            }
+            public float read_y()
+            {
+                return y;
+            }
+            public float read_z()
+            {
+                return z;
+            }
+            public string read_type()
+            {
+                return Type;
+            }
+            public int pgyr()
+            {
+                string MessageType = NmeaFrame.Split('*')[0];      // Usunięcie CRC wraz z poprzedzającą gwiazdką '*'
+                string[] parts = MessageType.Split(',');            // Podzielenie tekstu względem przecinka ','
+                Type = parts[0];
+
+                if (chackCRC(NmeaFrame))
+                {
+                    if (float.TryParse(parts[1], NumberStyles.Any, CultureInfo.InvariantCulture, out float result_x))
+                    {
+                        x = result_x;
+                    }
+                    if (float.TryParse(parts[2], NumberStyles.Any, CultureInfo.InvariantCulture, out float result_y))
+                    {
+                        y = result_y;
+                    }
+                    if (float.TryParse(parts[3], NumberStyles.Any, CultureInfo.InvariantCulture, out float result_z))
+                    {
+                        z = result_z;
+                    }
+                }
+                else
+                {
+//                    Console.WriteLine($"CRC PGYR ERROR: {NmeaFrame}");
+                }
+                return 0;
+            }
+            public int pacc()
+            {
+                string MessageType = NmeaFrame.Split('*')[0];      // Usunięcie CRC wraz z poprzedzającą gwiazdką '*'
+                string[] parts = MessageType.Split(',');            // Podzielenie tekstu względem przecinka ','
+                Type = parts[0];
+
+                if (chackCRC(NmeaFrame))
+                {
+                    if (float.TryParse(parts[1], NumberStyles.Any, CultureInfo.InvariantCulture, out float result_x))
+                    {
+                        x = result_x;
+                    }
+                    if (float.TryParse(parts[2], NumberStyles.Any, CultureInfo.InvariantCulture, out float result_y))
+                    {
+                        y = result_y;
+                    }
+                    if (float.TryParse(parts[3], NumberStyles.Any, CultureInfo.InvariantCulture, out float result_z))
+                    {
+                        z = result_z;
+                    }
+                }
+                else
+                {
+//                    Console.WriteLine($"CRC PACC ERROR: {NmeaFrame}");
+                }
+                return 0;
+            }
+            public int pmag()
+            {
+                string MessageType = NmeaFrame.Split('*')[0];      // Usunięcie CRC wraz z poprzedzającą gwiazdką '*'
+                string[] parts = MessageType.Split(',');            // Podzielenie tekstu względem przecinka ','
+                Type = parts[0];
+
+                if (chackCRC(NmeaFrame))
+                {
+                    if (float.TryParse(parts[1], NumberStyles.Any, CultureInfo.InvariantCulture, out float result_x))
+                    {
+                        x = result_x;
+                    }
+                    if (float.TryParse(parts[2], NumberStyles.Any, CultureInfo.InvariantCulture, out float result_y))
+                    {
+                        y = result_y;
+                    }
+                    if (float.TryParse(parts[3], NumberStyles.Any, CultureInfo.InvariantCulture, out float result_z))
+                    {
+                        z = result_z;
+                    }
+                }
+                else
+                {
+                    Console.WriteLine($"CRC PMAG ERROR: {NmeaFrame}");
+                }
+                return 0;
+            }
+            private bool chackCRC(string nmeaFrame)
+            {
+                if(nmeaFrame == null)
+                {
+                    Console.WriteLine($"CRC ERROR: {nmeaFrame}");
+                }
+
+                string[] nmeaSplit = nmeaFrame.Split('*');
+                string nmeaFrameToCheck = "";
+                string nmeaCRCReadFromFrame = "";
+
+                if(nmeaSplit.Length == 1)
+                {
+                    nmeaFrameToCheck = nmeaSplit[0];
+                    nmeaFrameToCheck = nmeaFrameToCheck.Substring(1, nmeaFrameToCheck.Length - 1);
+                }   
+                else if (nmeaSplit.Length == 2)
+                {
+                    nmeaFrameToCheck = nmeaSplit[0];
+                    nmeaCRCReadFromFrame = nmeaSplit[1];
+                    nmeaFrameToCheck = nmeaFrameToCheck.Substring(1, nmeaFrameToCheck.Length - 1);
+                    nmeaCRCReadFromFrame = nmeaCRCReadFromFrame.Substring(0, nmeaCRCReadFromFrame.Length - 2);
+                }
+                else
+                {
+                    Console.WriteLine($"CRC ERROR: {nmeaFrame}");
+                }   
+
+                int checkSumXOR = 0;
+
+                foreach (char c in nmeaFrameToCheck)
+                {
+                    checkSumXOR ^= c;               // c jest automatycznie rzutowane na swój kod numeryczny (np. ASCII/UTF-16)
+                }
+                checkSumXOR = checkSumXOR % 256;    // Ograniczenie do zakresu 0-255
+
+                string checkSumXORCalculated = checkSumXOR.ToString("X2"); //Konwersja liczby na string w formacie hex
+
+                if(checkSumXORCalculated == nmeaCRCReadFromFrame)
+                {
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+        };
+
         //public delegate void MSGExceptionCallBack(uint dwType, int lUserID, int lHandle, IntPtr pUser);
         //private CHCNetSDK.CHCNet.EXCEPYIONCALLBACK m_ExceptionCB = null;
         public MainWindow()
         {
             InitializeComponent();
+            CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
             CHCNetSDK.CHCNet.NET_DVR_Init();
             // Uruchomienie po załadowaniu okna
             this.Loaded += (s, e) => StartJoystickService();
+            this.Loaded += (s, e) => StartModbusService();
             // Bezpieczne zamknięcie przy wyjściu
             this.Closing += (s, e) => StopJoystickService();
-
-            Task.Run(() => StartTcpServer()); // Uruchomienie w tle
+            this.Closing += (s, e) => StopModbusService();
 
             this.StateChanged += MainWindow_StateChanged;
 
@@ -293,7 +479,7 @@ namespace Camera_WPF_HCNetSDK
             }
         }
 
-        private void ButtonStart_Click(object sender, RoutedEventArgs e)
+        private async void ButtonStart_Click(object sender, RoutedEventArgs e)
         {
             if (state_playing)
             {
@@ -339,20 +525,23 @@ namespace Camera_WPF_HCNetSDK
                 state_playing = false;
                 ButtonStart.Content = "Start";
                 ButtonStart.Background = System.Windows.Media.Brushes.Green;
+
+                cts_2?.Cancel();
             }
             else
             {
+                state_playing = true;
                 ButtonStart.Content = "Stop";
                 ButtonStart.Background = System.Windows.Media.Brushes.Red;
+                //Task.Run(() => StartTcpServer());
 
                 if (CentralCamera_Id >= 0)
                 {
                     play_handle_ThermoVision = CHCNetSDK.CHCNet.NET_DVR_RealPlay_V40(CentralCamera_Id, ref lpPreviewInfoThermoVision, RealDataThermoVision, pUserThermoVision);
                     MainCamera.Source = ThermoVisionWBMP;
                     MainCamera.Visibility = Visibility.Visible;
-                    Task.Run(() =>
+                    await Task.Run(() =>
                     {
-                        // Praca w tle
                         CameraPresenceControl(CentralCamera_Id, "Kamera Centralna");
                     });
                 }
@@ -369,7 +558,7 @@ namespace Camera_WPF_HCNetSDK
                     play_handle_Left = CHCNetSDK.CHCNet.NET_DVR_RealPlay_V40(LeftCamera_Id, ref lpPreviewInfoLeftCamera, RealDataLeftCamera, pUserLeft);
                     LeftCameraSmall.Source = LeftCameraWBMP;
                     LeftCameraSmall.Visibility = Visibility.Visible;
-                    Task.Run(() =>
+                    await Task.Run(() =>
                     {
                         // Praca w tle
                         CameraPresenceControl(LeftCamera_Id, "Kamera Lewa");
@@ -381,7 +570,7 @@ namespace Camera_WPF_HCNetSDK
                     play_handle_Right = CHCNetSDK.CHCNet.NET_DVR_RealPlay_V40(RightCamera_Id, ref lpPreviewInfoRightCamera, RealDataRightCamera, pUserRight);
                     RightCameraSmall.Source = RightCameraWBMP;
                     RightCameraSmall.Visibility = Visibility.Visible;
-                    Task.Run(() =>
+                    await Task.Run(() =>
                     {
                         // Praca w tle
                         CameraPresenceControl(RightCamera_Id, "Kamera Prawa");
@@ -390,18 +579,312 @@ namespace Camera_WPF_HCNetSDK
 
                 _cts?.Dispose();
                 _cts = new CancellationTokenSource();
+                cts_2 = new CancellationTokenSource();
                 CancellationToken token = _cts.Token;
 
-                Task.Run(() => OdczytDanychModBus(token), token);
-
-                state_playing = true;
+                try
+                {
+                    await ReadDataFromDeviceAsync(DeviceIp, DevicePort, cts_2.Token);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Błąd połączenia Kompas \r\n _ReadDataFromDeviceAsyn_: {ex.Message}");
+                }
             }
-        } 
+        }
+
+        // Główna metoda odczytująca dane asynchronicznie
+        private async Task ReadDataFromDeviceAsync(string ip, int port, CancellationToken token)
+        {
+            using (TcpClient client = new TcpClient()) // 
+            {
+                // 1. Nawiązanie połączenia z urządzeniem
+                await client.ConnectAsync(ip, port); // 
+
+                using (NetworkStream stream = client.GetStream()) // 
+                {
+                    byte[] buffer = new byte[1024];
+
+                    while (!token.IsCancellationRequested)
+                    {
+                        // Sprawdzamy czy są dostępne dane do odczytu
+                        int bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length, token); // [cite: 123, 125]
+
+                        if (bytesRead == 0)
+                        {
+                            // 0 bajtów oznacza, że urządzenie zamknęło połączenie
+                            break;
+                        }
+
+                        // 2. Konwersja odebranych bajtów na tekst (np. UTF-8 lub ASCII)
+                        string receivedText = Encoding.UTF8.GetString(buffer, 0, bytesRead); // [cite: 123, 126]
+                        // Analiza ramek NMEA
+                        NMEA_Analiza(receivedText);
+                    }
+                }
+            }
+        }
+
+        private void NMEA_Analiza(string text)
+        {
+            string[] PartsWithoutDollar = text.Split(new[] { '$' }, StringSplitOptions.RemoveEmptyEntries);
+            string[] parts = Array.ConvertAll(PartsWithoutDollar, item => "$" + item);
+
+            if (text.StartsWith("$"))
+            {
+                if (parts.Length == 0)
+                {
+                    Console.WriteLine($"Length = 0");
+                }
+                else
+                {
+                    for (int x = 0; x < parts.Length; x++)
+                    {
+                        if (parts[x].StartsWith("$PGYR"))
+                        {
+                            NmeaEmsiMessage emsiMessagePGYR = new NmeaEmsiMessage(parts[x]);
+                            emsiMessagePGYR.pgyr();
+                            string liczba_x = emsiMessagePGYR.read_x().ToString();
+                            string liczba_y = emsiMessagePGYR.read_y().ToString();
+                            string liczba_z = emsiMessagePGYR.read_z().ToString();
+                            const float PI = 3.14159265358979323846f;
+
+                            double azymut = Math.Atan2(double.Parse(liczba_y), double.Parse(liczba_x)) * 180.0 / PI;
+                            if (azymut < 0)
+                            {
+                                azymut += 360.0;
+                            }
+
+                            azymut_buffer[azymut_buffer_counter++] = azymut;
+                            azymut_buffer_counter &= 0x0;
+                            azymut_result = 0.0;
+
+                            for (int i = 0; i < 16; i++)
+                            {
+                                azymut_result += azymut_buffer[i];
+                            }
+                            azymut_result /= 16.0;
+                            nowyKat = azymut_result;
+
+//                            Console.WriteLine($"{emsiMessagePGYR.read_type()}: X = {liczba_x}, Y = {liczba_y}, Z = {liczba_z}");
+//                            Console.WriteLine($"Kąt = {nowyKat}");
+                            ObrocObrazek(nowyKat);
+                        }
+                        if (parts[x].StartsWith("$PACC"))
+                        {
+                            NmeaEmsiMessage emsiMessagePACC = new NmeaEmsiMessage(parts[x]);
+                            emsiMessagePACC.pacc();
+                            string liczba_x = emsiMessagePACC.read_x().ToString();
+                            string liczba_y = emsiMessagePACC.read_y().ToString();
+                            string liczba_z = emsiMessagePACC.read_z().ToString();
+//                            Console.WriteLine($"{emsiMessagePACC.read_type()}: X = {liczba_x}, Y = {liczba_y}, Z = {liczba_z}");
+                        }
+                        if (parts[x].StartsWith("$PMAG"))
+                        {
+                            NmeaEmsiMessage emsiMessagePMAG = new NmeaEmsiMessage(parts[x]);
+                            emsiMessagePMAG.pmag();
+                            string liczba_x = emsiMessagePMAG.read_x().ToString();
+                            string liczba_y = emsiMessagePMAG.read_y().ToString();
+                            string liczba_z = emsiMessagePMAG.read_z().ToString();
+//                            Console.WriteLine($"{emsiMessagePMAG.read_type()}: X = {liczba_x}, Y = {liczba_y}, Z = {liczba_z}");
+                        }
+
+                        NmeaMessage message = NmeaMessage.Parse(parts[x]);
+
+                        try
+                        {
+                            if (message is Gga gga)
+                            {
+                                //double latitude = gga.Latitude;             // np. 48.1173
+                                //double longitude = gga.Longitude;           // np. 11.5166
+                                //double altitude = gga.Altitude;             // np. 545.4
+                                //int satellites = gga.NumberOfSatellites;    // np. 8
+                                //Console.WriteLine($"GGA Latitude:   {gga.Latitude}");
+                                //Console.WriteLine($"GGA longitude:  {gga.Longitude}");
+                                //Console.WriteLine($"GGA Altitude:   {gga.Altitude}");
+                                //Console.WriteLine($"GGA Satellites: {gga.NumberOfSatellites}");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Błąd połączenia GGA: {ex.Message}");
+                        }
+
+                        try
+                        {
+                            if (message is Gga gngl)
+                            {
+                                //double latitude = gngl.Latitude;             // np. 48.1173
+                                //double longitude = gngl.Longitude;           // np. 11.5166
+                                //double altitude = gngl.Altitude;             // np. 545.4
+                                //int satellites = gngl.NumberOfSatellites;    // np. 8
+                                //Console.WriteLine($"GNGL Latitude:   {gngl.Latitude}");
+                                //Console.WriteLine($"GNGL longitude:  {gngl.Longitude}");
+                                //Console.WriteLine($"GNGL Altitude:   {gngl.Altitude}");
+                                //Console.WriteLine($"GNGL Satellites: {gngl.NumberOfSatellites}");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Błąd połączenia GNGL: {ex.Message}");
+                        }
+                        try
+                        {
+                            if (message is Gga gngsa) // pierwszy razy - do ogarnięcia
+                            {
+                                //double latitude = gngsa.Latitude;             // np. 48.1173
+                                //double longitude = gngsa.Longitude;           // np. 11.5166
+                                //double altitude = gngsa.Altitude;             // np. 545.4
+                                //int satellites = gngsa.NumberOfSatellites;    // np. 8
+                                //Console.WriteLine($"GNGSA Latitude:   {gngsa.Latitude}");
+                                //Console.WriteLine($"GNGSA longitude:  {gngsa.Longitude}");
+                                //Console.WriteLine($"GNGSA Altitude:   {gngsa.Altitude}");
+                                //Console.WriteLine($"GNGSA Satellites: {gngsa.NumberOfSatellites}");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Błąd połączenia GNGSA: {ex.Message}");
+                        }
+                        try
+                        {
+                            if (message is Gga gngsa) // drugi raz - do ogarnięcia
+                            {
+                                //double latitude = gngsa.Latitude;             // np. 48.1173
+                                //double longitude = gngsa.Longitude;           // np. 11.5166
+                                //double altitude = gngsa.Altitude;             // np. 545.4
+                                //int satellites = gngsa.NumberOfSatellites;    // np. 8
+                                //Console.WriteLine($"GNGSA Latitude:   {gngsa.Latitude}");
+                                //Console.WriteLine($"GNGSA longitude:  {gngsa.Longitude}");
+                                //Console.WriteLine($"GNGSA Altitude:   {gngsa.Altitude}");
+                                //Console.WriteLine($"GNGSA Satellites: {gngsa.NumberOfSatellites}");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Błąd połączenia GNGSA: {ex.Message}");
+                        }
+                        try
+                        {
+                            if (message is Gga gpsv)
+                            {
+                                //double latitude = gpsv.Latitude;             // np. 48.1173
+                                //double longitude = gpsv.Longitude;           // np. 11.5166
+                                //double altitude = gpsv.Altitude;             // np. 545.4
+                                //int satellites = gpsv.NumberOfSatellites;    // np. 8
+                                //Console.WriteLine($"GPGSV Latitude:   {gpsv.Latitude}");
+                                //Console.WriteLine($"GPGSV longitude:  {gpsv.Longitude}");
+                                //Console.WriteLine($"GPGSV Altitude:   {gpsv.Altitude}");
+                                //Console.WriteLine($"GPGSV Satellites: {gpsv.NumberOfSatellites}");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Błąd połączenia GPGSV: {ex.Message}");
+                        }
+                        try
+                        {
+                            if (message is Gga bdgsv)
+                            {
+                                //double latitude = bdgsv.Latitude;             // np. 48.1173
+                                //double longitude = bdgsv.Longitude;           // np. 11.5166
+                                //double altitude = bdgsv.Altitude;             // np. 545.4
+                                //int satellites = bdgsv.NumberOfSatellites;    // np. 8
+                                //Console.WriteLine($"BDGSV Latitude:   {bdgsv.Latitude}");
+                                //Console.WriteLine($"BDGSV longitude:  {bdgsv.Longitude}");
+                                //Console.WriteLine($"BDGSV Altitude:   {bdgsv.Altitude}");
+                                //Console.WriteLine($"BDGSV Satellites: {bdgsv.NumberOfSatellites}");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Błąd połączenia BDGSV: {ex.Message}");
+                        }
+                        try
+                        {
+                            if (message is Gga gnrmc)
+                            {
+                                //double latitude = gnrmc.Latitude;             // np. 48.1173
+                                //double longitude = gnrmc.Longitude;           // np. 11.5166
+                                //double altitude = gnrmc.Altitude;             // np. 545.4
+                                //int satellites = gnrmc.NumberOfSatellites;    // np. 8
+                                //Console.WriteLine($"GNRMC Latitude:   {gnrmc.Latitude}");
+                                //Console.WriteLine($"GNRMC longitude:  {gnrmc.Longitude}");
+                                //Console.WriteLine($"GNRMC Altitude:   {gnrmc.Altitude}");
+                                //Console.WriteLine($"GNRMC Satellites: {gnrmc.NumberOfSatellites}");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Błąd połączenia GNRMC: {ex.Message}");
+                        }
+                        try
+                        {
+                            if (message is Gga gnvtg)
+                            {
+                                //double latitude = gnvtg.Latitude;             // np. 48.1173
+                                //double longitude = gnvtg.Longitude;           // np. 11.5166
+                                //double altitude = gnvtg.Altitude;             // np. 545.4
+                                //int satellites = gnvtg.NumberOfSatellites;    // np. 8
+                                //Console.WriteLine($"GNVTG Latitude:   {gnvtg.Latitude}");
+                                //Console.WriteLine($"GNVTG longitude:  {gnvtg.Longitude}");
+                                //Console.WriteLine($"GNVTG Altitude:   {gnvtg.Altitude}");
+                                //Console.WriteLine($"GNVTG Satellites: {gnvtg.NumberOfSatellites}");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Błąd połączenia GNVTG: {ex.Message}");
+                        }
+                        try
+                        {
+                            if (message is Gga gnzda)
+                            {
+                                //double latitude = gnzda.Latitude;             // np. 48.1173
+                                //double longitude = gnzda.Longitude;           // np. 11.5166
+                                //double altitude = gnzda.Altitude;             // np. 545.4
+                                //int satellites = gnzda.NumberOfSatellites;    // np. 8
+                                //Console.WriteLine($"GNZDA Latitude:   {gnzda.Latitude}");
+                                //Console.WriteLine($"GNZDA longitude:  {gnzda.Longitude}");
+                                //Console.WriteLine($"GNZDA Altitude:   {gnzda.Altitude}");
+                                //Console.WriteLine($"GNZDA Satellites: {gnzda.NumberOfSatellites}");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Błąd połączenia GNZDA: {ex.Message}");
+                        }
+                        try
+                        {
+                            if (message is Gga gptxt)
+                            {
+                                //double latitude = gptxt.Latitude;             // np. 48.1173
+                                //double longitude = gptxt.Longitude;           // np. 11.5166
+                                //double altitude = gptxt.Altitude;             // np. 545.4
+                                //int satellites = gptxt.NumberOfSatellites;    // np. 8
+                                //Console.WriteLine($"GPTXT Latitude:   {gptxt.Latitude}");
+                                //Console.WriteLine($"GPTXT longitude:  {gptxt.Longitude}");
+                                //Console.WriteLine($"GPTXT Altitude:   {gptxt.Altitude}");
+                                //Console.WriteLine($"GPTXT Satellites: {gptxt.NumberOfSatellites}");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Błąd połączenia GPTXT: {ex.Message}");
+                        }
+                    }
+                }
+                //Console.WriteLine($"");
+            }
+            //            Console.WriteLine($"Koniec!!!\r\n");
+        }
 
         private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
         {
             if (e.LeftButton == MouseButtonState.Pressed)
+            {
                 this.DragMove();
+            }
         }
 
         // Zamykanie okna
@@ -626,14 +1109,6 @@ namespace Camera_WPF_HCNetSDK
 
         private async void SendButton_Click(object sender, RoutedEventArgs e)
         {
-            ushort dataToSend = 0;
-            bool stateM20 = true;
-            bool stateM21 = true;
-            bool stateM22 = true;
-            bool stateM23 = true;
-            bool stateM24 = true;
-            int count = 0;
-
             try
             {
                 // Używamy bloku using do poprawnego zarządzania połączeniem
@@ -642,41 +1117,13 @@ namespace Camera_WPF_HCNetSDK
                     var factory = new ModbusFactory();
                     IModbusMaster master = factory.CreateMaster(client);
 
-                    ushort[] registersWord = new ushort[] { dataToSend++, 0, dataToSend++, 0};
-                    ushort[] registersByte = new ushort[] { dataToSend++, dataToSend++, dataToSend++};
-
-                    await master.WriteMultipleRegistersAsync(ModBusSlaveId, 20200, registersWord);
-                    await master.WriteMultipleRegistersAsync(ModBusSlaveId, 100, registersByte);
-                    master.WriteSingleCoil(ModBusSlaveId, 20, stateM20);
-                    master.WriteSingleCoil(ModBusSlaveId, 21, stateM21);
-                    master.WriteSingleCoil(ModBusSlaveId, 22, stateM22);
-                    master.WriteSingleCoil(ModBusSlaveId, 23, stateM23);
-                    master.WriteSingleCoil(ModBusSlaveId, 24, stateM24);
-
-                    count++;
-                    if(count == 1)
+                    string inputText = TextBoxToSend.Text;
+                    if (int.TryParse(inputText, out int resultInt))
                     {
-                        stateM20 = !stateM20;
-                    }
-                    if (count == 2)
-                    {
-                        stateM21 = !stateM21;
-                    }
-                    if (count == 3)
-                    {
-                        stateM22 = !stateM22;
-                    }
-                    if (count == 4)
-                    {
-                        stateM23 = !stateM23;
-                    }
-                    if (count == 5)
-                    {
-                        stateM24 = !stateM24;
-                        count = 0;
-                    }
-                    // Komunikat o powodzeniu operacji (możesz przypisać do Label w WPF)
-                    Console.WriteLine("Zapisano dane poprawnie!");
+                        ushort[] registersWord = new ushort[1];
+                        registersWord[0] = (ushort)resultInt;
+                        await master.WriteMultipleRegistersAsync(ModBusSlaveId, 20200, registersWord);
+                    }                        
                 }
             }
             catch (Exception ex)
@@ -685,56 +1132,6 @@ namespace Camera_WPF_HCNetSDK
                 Console.WriteLine($"Błąd komunikacji: {ex.Message}");
             }
         }
-
-        private CancellationTokenSource _cts;
-        
-        private async void OdczytDanychModBus(CancellationToken token)
-        {
-            while (true)
-            {
-                token.ThrowIfCancellationRequested();
-
-                try
-                {
-
-                    using (TcpClient client = new TcpClient(ModBusIpAdress, ModBusIpPort))
-                    {
-                        var factory = new ModbusFactory();
-                        IModbusMaster master = factory.CreateMaster(client);
-
-                        byte slaveId = 1; // ID urządzenia (Unit ID)
-
-                        // Funkcja 03 (0x03): Read Holding Registers
-                        // Metoda zwraca tablicę typu ushort[]
-                        ushort[] rejestry = await master.ReadHoldingRegistersAsync(slaveId, adresStartowy, iloscRejestrów);
-
-                        // Wyświetlenie danych w kontrolkach WPF (przykład)
-                        await this.Dispatcher.InvokeAsync(() =>
-                        {
-                            string tekst = rejestry[0].ToString();
-                            TextBoxToRead.Text = tekst;
-                        });
-                        
-                       // WpiszDoInterfejsu(rejestry);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Błąd odczytu: {ex.Message}", "Błąd sieci", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-
-               await Task.Delay(250); // Sprawdzaj co 1 sekundę
-            }
-        }
-
-        private void TextBoxToSend_TextChanged(object sender, TextChangedEventArgs e)
-        {
-
-        }
-
-        private bool Button_Day_Night_Central_LON = false;
-        private bool Button_Day_Night_Left_LON = false;
-        private bool Button_Day_Night_Right_LON = false;
 
         private void Day_Night_Click_Central(object sender, RoutedEventArgs e)
         {
@@ -843,7 +1240,19 @@ namespace Camera_WPF_HCNetSDK
             }
             Marshal.FreeHGlobal(ptrCfg);
         }
+        private void ObrocObrazek(double nowyKat)
+        {
+            DoubleAnimation animacja = new DoubleAnimation
+            {
+                To = nowyKat,
+                Duration = TimeSpan.FromSeconds(0.5), // Czas trwania animacji
+                AccelerationRatio = 0.2,             // Płynne przyspieszenie
+                DecelerationRatio = 0.2              // Płynne zwolnienie
+            };
 
+            kompasObrot.BeginAnimation(RotateTransform.AngleProperty, animacja);
+        }
     }
+
 }
 

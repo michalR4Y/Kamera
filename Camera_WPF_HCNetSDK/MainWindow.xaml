@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:svg="http://sharpvectors.codeplex.com/svgc/"
         xmlns:local="clr-namespace:Camera_WPF_HCNetSDK"
         mc:Ignorable="d"
         WindowStyle="None"
@@ -189,17 +190,25 @@
             </Grid.ColumnDefinitions>
 
             <Image Margin="5,5,5,5" Grid.Column="0" Source="Icons/KompasCopy.png" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>
-            <Image Margin="5,5,5,5" Grid.Column="1" Source="Icons/SztucznyHoryzont.png" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>
-            <Image Margin="5,5,5,5" Grid.Column="2" Source="Icons/KompasCopy.png" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>
             <Image Margin="5,5,5,5" Grid.Column="3" Source="Icons/SztucznyHoryzont.png" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>
-            <Canvas x:Name="MainCanvasLeft" Background="LightGray" Grid.Column="4" >
+            <Image Margin="5,5,5,5" Grid.Column="4" Source="{svg:SvgImage Source=/Icons/Kompas_svg.svg}" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                <Image.RenderTransform>
+                    <TransformGroup>
+                        <!-- 1. Obrót o 45 stopni -->
+                        <RotateTransform x:Name="kompasObrot" Angle="0" />
+                        <!-- 2. Spłaszczenie w pionie (daje efekt patrzenia pod kątem) -->
+                        <ScaleTransform ScaleY="0.6" />
+                    </TransformGroup>
+                </Image.RenderTransform>
+            </Image>
+            <Canvas x:Name="MainCanvasLeft" Background="LightGray" Grid.Column="1" >
                 <Image x:Name="BackgroundImageLeft" Source="Icons/Siatka.png" Width="100" Height="100"/>
                 <Canvas x:Name="CrosshairLeft" Width="20" Height="20" Margin="1,1,1,1">
                     <Line X1="10" Y1="0" X2="10" Y2="20" Stroke="Red" StrokeThickness="2" />
                     <Line X1="0" Y1="10" X2="20" Y2="10" Stroke="Red" StrokeThickness="2" />
                 </Canvas>
             </Canvas>
-            <Canvas x:Name="MainCanvasRight" Background="LightGray" Grid.Column="5" >
+            <Canvas x:Name="MainCanvasRight" Background="LightGray" Grid.Column="2" >
                 <Image x:Name="BackgroundImageRight" Source="Icons/Siatka.png" Width="100" Height="100"/>
                 <Canvas x:Name="CrosshairRight" Width="20" Height="20" Margin="1,1,1,1">
                     <Line X1="10" Y1="0" X2="10" Y2="20" Stroke="Red" StrokeThickness="2" />
@@ -207,19 +216,34 @@
                 </Canvas>
             </Canvas>
 
-            <!--            <TextBlock x:Name="StatusLabelLeft" Grid.Column="6" VerticalAlignment="Top" HorizontalAlignment="Center" TextWrapping="Wrap" Text="Szukanie kontrolera..." TextAlignment="Center" FontSize="15" Foreground="Orange" Height="50" Width="163"/> -->
-            <!--            <TextBlock x:Name="StatusLabelRight" Grid.Column="6" VerticalAlignment="Top" HorizontalAlignment="Center" TextWrapping="Wrap" Text="Szukanie kontrolera..." TextAlignment="Center" FontSize="15" Foreground="Orange" Height="50" Width="163" Margin="0,50,0,0"/> -->
-            <TextBox x:Name="TextBoxToRead" Grid.Column="7" HorizontalAlignment="Center" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="144" MaxLength="20" Margin="0,5,0,0"/>
-            <TextBox x:Name="TextBoxToSend" Grid.Column="7" HorizontalAlignment="Center" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="144" MaxLength="20" Margin="0,32,0,0" TextChanged="TextBoxToSend_TextChanged"/>
-            <Button x:Name="SendButton" Grid.Column="7" Content="SEND" HorizontalAlignment="Center" Margin="0,64,0,0" VerticalAlignment="Top" Width="144" Height="26" Click="SendButton_Click"/>
-            <Button x:Name="JoyStatusRight" Grid.Column="9" Content="Joy Right" HorizontalAlignment="Center" Margin="0,64,0,0" VerticalAlignment="Top" Width="80" Height="26"/>
-            <Button x:Name="JoyStatusLeft" Grid.Column="9" Content="Joy Left" HorizontalAlignment="Center" Margin="0,13,0,0" VerticalAlignment="Top" Width="80" Height="26"/>
+            <!--    <TextBox x:Name="TextBoxToReadTCPIP" Grid.Column="5" HorizontalAlignment="Center" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="144" MaxLength="20" Margin="0,0,0,0"/>                                             -->
+            <!--    <TextBox x:Name="TextBoxToSendTCPIP" Grid.Column="5" HorizontalAlignment="Center" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="144" MaxLength="20" Margin="0,44,0,0" TextChanged="TextBoxToSend_TextChanged"/>    -->
+            <!--    <Button x:Name="SendButtonTCPIP" Grid.Column="5" Content="SEND TCP/IP" HorizontalAlignment="Center" Margin="0,66,0,0" VerticalAlignment="Top" Width="144" Height="26" Click="SendButton_Click"/>                                -->
+            <!--    <Label Grid.Column="4" Content="TCP/IP odebrane" Foreground="WhiteSmoke" HorizontalAlignment="Center" VerticalAlignment="Top" Height="24"  FontSize="10" FontWeight="Bold" Margin="0,-2,0,0"/>                                  -->
+            <!--    <Label Grid.Column="4" Content="TCP/IP wysłane" Foreground="WhiteSmoke" VerticalAlignment="Top" Height="24" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,43,0,0"/>                                    -->
+            <!--    <TextBlock x:Name="StatusLabelLeft" Grid.Column="6" VerticalAlignment="Top" HorizontalAlignment="Center" TextWrapping="Wrap" Text="Szukanie kontrolera..." TextAlignment="Center" FontSize="15" Foreground="Orange" Height="50" Width="163"/> -->
+            <!--    <TextBlock x:Name="StatusLabelRight" Grid.Column="6" VerticalAlignment="Top" HorizontalAlignment="Center" TextWrapping="Wrap" Text="Szukanie kontrolera..." TextAlignment="Center" FontSize="15" Foreground="Orange" Height="50" Width="163" Margin="0,50,0,0"/> -->
+            <TextBox x:Name="TextBoxToRead" Grid.Column="7" HorizontalAlignment="Center" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="144" MaxLength="20"             Margin="0,0,0,0"  IsHitTestVisible="False"/>
+            <TextBox x:Name="TextBoxToReadFromTerminal" Grid.Column="7" HorizontalAlignment="Center" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="144" MaxLength="20" Margin="0,22,0,0" IsHitTestVisible="False"/>
+            <TextBox x:Name="TextBoxToSend" Grid.Column="7" HorizontalAlignment="Center" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="144" MaxLength="20"             Margin="0,44,0,0"/>
+            <Button x:Name="SendButton" Grid.Column="7" Content="SEND" HorizontalAlignment="Center" Margin="0,66,0,0" VerticalAlignment="Top" Width="144" Height="26" Click="SendButton_Click"/>
+            <Button x:Name="JoyStatusRight" Grid.Column="9" IsHitTestVisible="False" Content="Joy Right" HorizontalAlignment="Center" Margin="0,64,0,0" VerticalAlignment="Top" Width="80" Height="26"/>
+            <Button x:Name="JoyStatusLeft" Grid.Column="9" IsHitTestVisible="False" Content="Joy Left" HorizontalAlignment="Center" Margin="0,13,0,0" VerticalAlignment="Top" Width="80" Height="26"/>
             <Button x:Name="ButtonStart" Grid.Column="10" FontSize="30" Content="Start" Click="ButtonStart_Click" Background="Green"/>
             <Button x:Name="Day_Night_Central_Status" Grid.Column="8" Content="Day/Night Central" HorizontalAlignment="Center" Margin="0,34,0,0" VerticalAlignment="Top" Width="126" Height="25" Background="Yellow" Click="Day_Night_Click_Central" />
             <Button x:Name="Day_Night_Left_Status" Grid.Column="8" Content="Day/Night Left" HorizontalAlignment="Center" Margin="0,5,0,0" VerticalAlignment="Top" Width="126" Height="25" Background="Yellow" Click="Day_Night_Click_Left"/>
             <Button x:Name="Day_Night_Right_Status" Grid.Column="8" Content="Day/Night Right" HorizontalAlignment="Center" Margin="0,64,0,0" VerticalAlignment="Top" Width="126" Height="25" Background="Yellow" Click="Day_Night_Click_Right"/>
-
+            <Label Grid.Column="6" Content="D20200" Foreground="WhiteSmoke" HorizontalAlignment="Left" VerticalAlignment="Top" Height="24" FontSize="10" FontWeight="Bold"/>
+            <Label Grid.Column="6" Content="D20202" Foreground="WhiteSmoke" HorizontalAlignment="Left" VerticalAlignment="Top" Height="24" FontSize="10" FontWeight="Bold" Margin="0,19,0,0"/>
+            <Label Grid.Column="6" Content="Dane do wysłania&#x0a;D202000"    Foreground="WhiteSmoke" HorizontalAlignment="Left" VerticalAlignment="Top" Height="34" FontSize="8"  FontWeight="Bold" Margin="0,38,0,0"/>
+            <Label x:Name="ModbusLabel" Grid.Column="6" Content="Modbus Conn." Foreground="WhiteSmoke" HorizontalAlignment="Left" VerticalAlignment="Top" Height="24" FontSize="10" FontWeight="Bold" Margin="0,67,0,0"/>
+            <Button x:Name="Modbus_Connected_2" Grid.Column="6" HorizontalAlignment="Left" Margin="76,69,0,0" VerticalAlignment="Top" Width="20" Height="20" Background="Yellow">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="30" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"></Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
         </Grid>
-
     </Grid>
 </Window>
