@@ -136,8 +136,8 @@ namespace Camera_WPF_HCNetSDK
         private Joystick JoystickRight;
         private Joystick JoystickLeft;
         private CancellationTokenSource cts;
-        private CancellationTokenSource cts_modbus;
-        private bool isListening = true;
+        private CancellationTokenSource cts_modbus_1;
+        private CancellationTokenSource cts_modbus_2;
 
         string DVRIPAddressCentralCamera = "192.168.1.64";
         string DVRIPAddressLeftCamera = "192.168.1.65";
@@ -608,7 +608,7 @@ namespace Camera_WPF_HCNetSDK
                     while (!token.IsCancellationRequested)
                     {
                         // Sprawdzamy czy są dostępne dane do odczytu
-                        int bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length, token); // [cite: 123, 125]
+                        int bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length, token);
 
                         if (bytesRead == 0)
                         {
@@ -617,7 +617,7 @@ namespace Camera_WPF_HCNetSDK
                         }
 
                         // 2. Konwersja odebranych bajtów na tekst (np. UTF-8 lub ASCII)
-                        string receivedText = Encoding.UTF8.GetString(buffer, 0, bytesRead); // [cite: 123, 126]
+                        string receivedText = Encoding.UTF8.GetString(buffer, 0, bytesRead);
                         // Analiza ramek NMEA
                         NMEA_Analiza(receivedText);
                     }
@@ -635,6 +635,10 @@ namespace Camera_WPF_HCNetSDK
                 if (parts.Length == 0)
                 {
                     Console.WriteLine($"Length = 0");
+                }
+                else if(parts.Length < 0)
+                {
+                    Console.WriteLine($"Length < 0");
                 }
                 else
                 {
