@@ -28,36 +28,49 @@ namespace Camera_WPF_HCNetSDK
                 dataToSendMB[2] = (ushort)(stateRight.RotationZ);
                 dataToSendMB[3] = (ushort)(stateRight.Sliders[0]);
 
-                switch (stateRight.PointOfViewControllers[0])
+                dataToSendMB[4] = stateRight.PointOfViewControllers[0] switch
                 {
-                    case (0):
-                        dataToSendMB[4] |= (1); // góra
-                        break;
-                    case (4500):
-                        dataToSendMB[4] |= (1 << 1); // góra - prawo
-                        break;
-                    case (9000):
-                        dataToSendMB[4] |= (1 << 2); // prawo
-                        break;
-                    case (13500):
-                        dataToSendMB[4] |= (1 << 3); // dół - prawo
-                        break;
-                    case (18000):
-                        dataToSendMB[4] |= (1 << 4); // dół
-                        break;
-                    case (22500):
-                        dataToSendMB[4] |= (1 << 5); // dół - lewo
-                        break;
-                    case (27000):
-                        dataToSendMB[4] |= (1 << 6); // lewo
-                        break;
-                    case (31500):
-                        dataToSendMB[4] |= (1 << 7); // góra - lewo
-                        break;
-                    default:
-                        dataToSendMB[4] = 0; // nie wciśnięto żadnego przycisku
-                        break;
-                }
+                    0 => dataToSendMB[4] |= (1),
+                    4500 => dataToSendMB[4] |= (1 << 1), // góra - prawo
+                    9000 => dataToSendMB[4] |= (1 << 2), // prawo
+                    13500 => dataToSendMB[4] |= (1 << 3), // dół - prawo
+                    18000 => dataToSendMB[4] |= (1 << 4), // dół
+                    22500 => dataToSendMB[4] |= (1 << 5), // dół - lewo
+                    27000 => dataToSendMB[4] |= (1 << 6), // lewo
+                    31500 => dataToSendMB[4] |= (1 << 7), // góra - lewo
+                    _ => dataToSendMB[4] = 0 // nie wciśnięto żadnego przycisku
+                };
+
+                //switch (stateRight.PointOfViewControllers[0])
+                //{
+                //    case (0):
+                //        dataToSendMB[4] |= (1); // góra
+                //        break;
+                //    case (4500):
+                //        dataToSendMB[4] |= (1 << 1); // góra - prawo
+                //        break;
+                //    case (9000):
+                //        dataToSendMB[4] |= (1 << 2); // prawo
+                //        break;
+                //    case (13500):
+                //        dataToSendMB[4] |= (1 << 3); // dół - prawo
+                //        break;
+                //    case (18000):
+                //        dataToSendMB[4] |= (1 << 4); // dół
+                //        break;
+                //    case (22500):
+                //        dataToSendMB[4] |= (1 << 5); // dół - lewo
+                //        break;
+                //    case (27000):
+                //        dataToSendMB[4] |= (1 << 6); // lewo
+                //        break;
+                //    case (31500):
+                //        dataToSendMB[4] |= (1 << 7); // góra - lewo
+                //        break;
+                //    default:
+                //        dataToSendMB[4] = 0; // nie wciśnięto żadnego przycisku
+                //        break;
+                //}
 
                 dataToSendMB[4] |= (ushort)((stateRight.Buttons[0] ? 1 : 0) << 8);
                 dataToSendMB[4] |= (ushort)((stateRight.Buttons[1] ? 1 : 0) << 9);
