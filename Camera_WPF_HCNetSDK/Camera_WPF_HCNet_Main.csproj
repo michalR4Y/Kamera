@@ -186,6 +186,7 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="ModBussCommunication.cs" />
+    <Compile Include="NMEA_Analiza.cs" />
     <Compile Include="YV12ToRGBConverter.cs" />
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -223,6 +224,7 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <Resource Include="Fonts\Westminster.TTF" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
@@ -263,6 +265,16 @@
   <ItemGroup>
     <Resource Include="Icons\kompas_svg.svg" />
   </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\ON_OFF.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\ON_OFF_Blue.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Icons\ON_OFF_Red.png" />
+  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>

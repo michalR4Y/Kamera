@@ -7,101 +7,83 @@
         xmlns:local="clr-namespace:Camera_WPF_HCNetSDK"
         mc:Ignorable="d"
         WindowStyle="None"
-        AllowsTransparency="True"
-        Title="MainWindow" Height="700" Width="1190"
+        WindowState="Maximized"
+        Title="MainWindow" Height="1080" Width="1980"
         Background="Black">
     <Grid>
-
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="803*"/>
+            <ColumnDefinition Width="49*"/>
+            <ColumnDefinition Width="338*"/>
+        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
-            <RowDefinition Height="30"/>
-            <RowDefinition Height="150*"/>
-            <RowDefinition Height="300*"/>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="200*"/>
+            <RowDefinition Height="200*"/>
+            <RowDefinition Height="200*"/>
             <RowDefinition Height="100"/>
         </Grid.RowDefinitions>
         <Image 
-            x:Name="BigMainCamera" 
-            HorizontalAlignment="Stretch" 
-            VerticalAlignment="Stretch"
+            x:Name="BigMainCamera"
             Margin="0,0,0,0"
             Grid.RowSpan="3" Grid.Row="1"
             MouseLeftButtonDown="Image_BigMainCameraMouseLeftButtonDown" 
-            Cursor="Hand"/>
-        <Grid Grid.Row="0" VerticalAlignment="Top" Height="30" Background="Blue" MouseDown="TitleBar_MouseDown">
-            <TextBlock Text="Camera_WPF_HCNetSDK_Main" VerticalAlignment="Center" Margin="10,0"/>
-            <Button x:Name="X" Margin = "1165,0,0,0" HorizontalAlignment="Right" Click="CloseButton_Click" Width="30" Background="Transparent" BorderThickness="0" Foreground="White">
-                <Button.Style>
-                    <Style TargetType="Button">
-                        <!-- Domyślna ikona: Pojedynczy kwadrat (Normalny stan) -->
-                        <Setter Property="Content" Value="&#xE8BB;"/>
-                        <Setter Property="FontSize" Value="15"/>
-                        <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-                        <Setter Property="Foreground" Value="Black"/>
-                        <Style.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <!-- TUTAJ zmieniasz kolor tła po najechaniu -->
-                                <Setter Property="Background" Value="#DCDCDC"/>
-                                <!-- Opcjonalnie zmiana koloru fonta po najechaniu -->
-                                <Setter Property="Foreground" Value="Black"/>
+            Cursor="Hand" 
+            Grid.ColumnSpan="3"/>
+        <Grid Grid.ColumnSpan="3" VerticalAlignment="Center" Height="30" Background="Black" MouseDown="TitleBar_MouseDown">
+            <TextBlock Text="Emsi" Margin="5,0,0,-18" FontSize="45" Foreground="Red" FontFamily="./Fonts/#Westminster" VerticalAlignment="Center" Height="50"/>
+            <TextBox x:Name="TextBoxToReadD20200" Padding="-8" VerticalContentAlignment="Top" TextAlignment="Center" Text="Witam" BorderBrush="Aqua" BorderThickness="2" Background="Black" Foreground="Aqua" MaxLength="100" Margin="98,0,100,-10"  IsHitTestVisible="False" FontSize="35" RenderTransformOrigin="0.48,1.306"/>
+            <Button x:Name="X" Margin="0,8,10,-10" HorizontalAlignment="Right" Click="CloseButton_Click" Width="30" Background="Transparent" BorderThickness="0">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                            BorderBrush="{TemplateBinding BorderBrush}" 
+                            BorderThickness="{TemplateBinding BorderThickness}">
+                            <!-- Obrazek domyślny (niebieski) z nadaną nazwą btnImage -->
+                            <Image x:Name="btnImage" Source="Icons/ON_OFF_Blue.png" HorizontalAlignment="Center" VerticalAlignment="Center" Height="30" Width="30" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- Gdy przycisk jest wciśnięty, podmień ścieżkę do obrazka na czerwoną -->
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="btnImage" Property="Source" Value="Icons/ON_OFF_Red.png" />
                             </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </Button.Style>
-            </Button>
-            <Button x:Name="MaximizeButton" Margin = "0,0,45,0" HorizontalAlignment="Right" Click="Maximize_Click" Width="30" Background="Transparent" BorderThickness="0" Foreground="White">
-                <Button.Style>
-                    <Style TargetType="Button">
-                        <!-- Domyślna ikona: Pojedynczy kwadrat (Normalny stan) -->
-                        <Setter Property="Content" Value="&#xE922;"/>
-                        <Setter Property="FontSize" Value="15"/>
-                        <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-                        <Setter Property="Foreground" Value="Black"/>
-                        <Style.Triggers>
-                            <!-- Zmiana ikony na dwa kwadraciki, gdy okno jest zmaksymalizowane -->
-                            <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
-                                <Setter Property="Content" Value="&#xE923;"/>
-                            </DataTrigger>
-
-                            <!-- Opcjonalnie: efekt po najechaniu myszką -->
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="Red"/>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </Button.Style>
-            </Button>
-            <Button x:Name="MinimizeButton" Margin = "0,0,85,0"  HorizontalAlignment="Right" Click="Minimize_Click" Width="30" Background="Transparent" BorderThickness="0" Foreground="White">
-                <Button.Style>
-                    <Style TargetType="Button">
-                        <!-- Domyślna ikona: Pojedynczy kwadrat (Normalny stan) -->
-                        <Setter Property="Content" Value="&#xE921;"/>
-                        <Setter Property="FontSize" Value="15"/>
-                        <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-                        <Setter Property="Foreground" Value="Black"/>
-                        <Style.Triggers>
-                            <!-- Opcjonalnie: efekt po najechaniu myszką -->
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="Red"/>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </Button.Style>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
             </Button>
         </Grid>
 
         <!-- Wiersz 1 z własnym podziałem -->
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="1" Grid.ColumnSpan="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition/>
                 <ColumnDefinition/>
                 <ColumnDefinition/>
             </Grid.ColumnDefinitions>
-            <Grid Margin="2,2,2,2" Grid.Column="0">
-                <Image 
-                    x:Name="LeftCameraSmall" 
+            <Border BorderBrush="Aqua"
+                    BorderThickness="0"
                     HorizontalAlignment="Stretch" 
-                    VerticalAlignment="Stretch"
-                    MouseLeftButtonDown="Image_LeftCameraMouseLeftButtonDown" 
-                    Cursor="Hand"/>
+                    VerticalAlignment="Stretch">
+                <Image 
+                x:Name="CentralCameraSmall" 
+                Margin="40,25,-600,-600"
+                MouseLeftButtonDown="Image_CentralCameraMouseLeftButtonDown" 
+                Cursor="Hand"/>
+            </Border>
+            <Grid Margin="2,2,2,2" Grid.Column="2">
+                <Border BorderBrush="Aqua"
+                    BorderThickness="0"
+                    HorizontalAlignment="Stretch" 
+                    VerticalAlignment="Stretch">
+                    <Image 
+                        x:Name="LeftCameraSmall" 
+                        Margin="70,10,0,0"
+                        HorizontalAlignment="Stretch" 
+                        VerticalAlignment="Stretch"
+                        MouseLeftButtonDown="Image_LeftCameraMouseLeftButtonDown" 
+                        Cursor="Hand">
+                    </Image>
+                </Border>
                 <TextBlock 
                     x:Name="LeftCameraError"
                     Text="L Error" 
@@ -117,13 +99,29 @@
                     </TextBlock.LayoutTransform>
                 </TextBlock>
             </Grid>
-            <Grid Margin="2,2,2,2" Grid.Column="1">
-                <Image 
-                    x:Name="CentralCameraSmall"
+        </Grid>
+
+        <!-- Wiersz 2 z innym podziałem -->
+        <Grid Grid.Row="2" Grid.ColumnSpan="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Grid Margin="2,2,2,2" Grid.Column="2">
+                <Border BorderBrush="Aqua"
+                    BorderThickness="0"
                     HorizontalAlignment="Stretch" 
-                    VerticalAlignment="Stretch"
-                    MouseLeftButtonDown="Image_CentralCameraMouseLeftButtonDown" 
-                    Cursor="Hand"/>
+                    VerticalAlignment="Stretch">
+                    <Image 
+                        x:Name="MainCamera"
+                        Margin="70,0,0,0"
+                        HorizontalAlignment="Stretch" 
+                        VerticalAlignment="Stretch"
+                        MouseLeftButtonDown="Image_CentralCameraTermovisionMouseLeftButtonDown" 
+                        Cursor="Hand">
+                    </Image>
+                </Border>
                 <TextBlock 
                     x:Name="CentralCameraError"
                     Text="C Error" 
@@ -139,68 +137,76 @@
                     </TextBlock.LayoutTransform>
                 </TextBlock>
             </Grid>
+
+            <!--    <Border BorderBrush="Blue" BorderThickness="1" Margin="0,0,0,-100"/> -->
+
+        </Grid>
+        <Grid Grid.Row="3" Grid.ColumnSpan="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
             <Grid Margin="2,2,2,2" Grid.Column="2">
-                <Image 
-                    x:Name="RightCameraSmall"
-                    HorizontalAlignment="Stretch" 
-                    VerticalAlignment="Stretch"
-                    MouseLeftButtonDown="Image_RightCameraMouseLeftButtonDown" 
-                    Cursor="Hand"/>
+                <Border BorderBrush="Aqua"
+                   BorderThickness="0"
+                   HorizontalAlignment="Stretch" 
+                   VerticalAlignment="Stretch">
+                    <Image 
+                       x:Name="RightCameraSmall"
+                       Margin="70,10,0,0"
+                       HorizontalAlignment="Stretch" 
+                       VerticalAlignment="Stretch"
+                       MouseLeftButtonDown="Image_RightCameraMouseLeftButtonDown" 
+                       Cursor="Hand"/>
+                </Border>
                 <TextBlock 
-                    x:Name="RightCameraError"
-                    Text="R Error" 
-                    Height="85" 
-                    FontSize="60" 
-                    Foreground="Red" 
-                    Visibility="Collapsed"
-                    VerticalAlignment="Top" 
-                    Margin="53,17,125,0" 
-                    RenderTransformOrigin="0.476,0.504" >
+                   x:Name="RightCameraError"
+                   Text="R Error" 
+                   Height="85" 
+                   FontSize="60" 
+                   Foreground="Red" 
+                   Visibility="Collapsed"
+                   VerticalAlignment="Top" 
+                   Margin="53,17,125,0" 
+                   RenderTransformOrigin="0.476,0.504" >
                     <TextBlock.LayoutTransform>
                         <RotateTransform Angle="-20" />
                     </TextBlock.LayoutTransform>
                 </TextBlock>
             </Grid>
-        </Grid>
 
-        <!-- Wiersz 2 z innym podziałem -->
-        <Grid Margin="0,2,0,0" Grid.Row="2">
-            <!--    <Border BorderBrush="Blue" BorderThickness="1" Margin="0,0,0,-100"/> -->
-            <Image 
-                x:Name="MainCamera" 
-                Margin="0,0,0,-100" 
-                HorizontalAlignment="Stretch" 
-                VerticalAlignment="Stretch"
-                MouseLeftButtonDown="Image_CentralCameraTermovisionMouseLeftButtonDown" 
-                Cursor="Hand"/>
         </Grid>
-        <Grid Grid.Row="3">
+        <Grid Grid.Row="4" Grid.ColumnSpan="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="500"/>
                 <ColumnDefinition Width="100"/>
-                <ColumnDefinition />
-                <ColumnDefinition />
+                <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="100"/>
             </Grid.ColumnDefinitions>
 
-            <Image Margin="5,5,5,5" Grid.Column="0" Source="Icons/KompasCopy.png" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>
-            <Image Margin="5,5,5,5" Grid.Column="3" Source="Icons/SztucznyHoryzont.png" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>
-            <Image Margin="5,5,5,5" Grid.Column="4" Source="{svg:SvgImage Source=/Icons/Kompas_svg.svg}" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
-                <Image.RenderTransform>
-                    <TransformGroup>
-                        <!-- 1. Obrót o 45 stopni -->
-                        <RotateTransform x:Name="kompasObrot" Angle="0" />
-                        <!-- 2. Spłaszczenie w pionie (daje efekt patrzenia pod kątem) -->
-                        <ScaleTransform ScaleY="0.6" />
-                    </TransformGroup>
-                </Image.RenderTransform>
-            </Image>
+            <!--            <Image Margin="5,5,5,5" Grid.Column="0" Source="Icons/KompasCopy.png" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>-->
+            <!--            <Image Margin="5,5,5,5" Grid.Column="3" Source="Icons/SztucznyHoryzont.png" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>-->
+
+            <!--            <Image Margin="5,5,5,5" Grid.Column="4" Source="{svg:SvgImage Source=/Icons/Kompas_svg.svg}" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"> -->
+            <!--    <Image.RenderTransform> -->
+            <!--        <TransformGroup> -->
+            <!-- 1. Obrót o 45 stopni -->
+            <!--            <RotateTransform x:Name="kompasObrot" Angle="0" /> -->
+            <!-- 2. Spłaszczenie w pionie (daje efekt patrzenia pod kątem) -->
+            <!--            <ScaleTransform ScaleY="0.6" /> -->
+            <!--        </TransformGroup> -->
+            <!--    </Image.RenderTransform> -->
+            <!--</Image> -->
+
             <Canvas x:Name="MainCanvasLeft" Background="LightGray" Grid.Column="1" >
                 <Image x:Name="BackgroundImageLeft" Source="Icons/Siatka.png" Width="100" Height="100"/>
                 <Canvas x:Name="CrosshairLeft" Width="20" Height="20" Margin="1,1,1,1">
@@ -215,35 +221,154 @@
                     <Line X1="0" Y1="10" X2="20" Y2="10" Stroke="Red" StrokeThickness="2" />
                 </Canvas>
             </Canvas>
+            <TextBox x:Name="TextBoxToReadD20202" 
+                     Grid.Column="4" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="Witam"
+                     VerticalContentAlignment="Top"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="35" 
+                     BorderThickness="2"
+                     Margin="10,56,0,5" 
+                     IsHitTestVisible="False" 
+                     Grid.ColumnSpan="4"/>
+            <!--            <TextBox x:Name="TextBoxToSend" Grid.Column="7" TextWrapping="Wrap" Text="" VerticalAlignment="Top" MaxLength="60" Margin="0,44,0,0"/> -->
+            <!--            <Button x:Name="SendButton" 
+                    Grid.Column="7" 
+                    Content="SEND" 
+                    HorizontalAlignment="Stretch" 
+                    Margin="0,66,0,0" 
+                    VerticalAlignment="Top" 
+                    Height="26" 
+                    Foreground="Blue"
+                    Background="Black"
+                    Click="SendButton_Click">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="10" 
+                                BorderBrush="Blue"
+                                BorderThickness="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>-->
+            <Button x:Name="JoyStatusLeft" Grid.Column="0" IsHitTestVisible="False" Content="Joy Left" Margin="5,0,5,0" VerticalAlignment="Top" Height="45"/>
+            <Button x:Name="JoyStatusRight" Grid.Column="0" IsHitTestVisible="False" Content="Joy Right" Margin="5,0,5,5" VerticalAlignment="Bottom" Height="45"/>
 
-            <!--    <TextBox x:Name="TextBoxToReadTCPIP" Grid.Column="5" HorizontalAlignment="Center" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="144" MaxLength="20" Margin="0,0,0,0"/>                                             -->
-            <!--    <TextBox x:Name="TextBoxToSendTCPIP" Grid.Column="5" HorizontalAlignment="Center" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="144" MaxLength="20" Margin="0,44,0,0" TextChanged="TextBoxToSend_TextChanged"/>    -->
-            <!--    <Button x:Name="SendButtonTCPIP" Grid.Column="5" Content="SEND TCP/IP" HorizontalAlignment="Center" Margin="0,66,0,0" VerticalAlignment="Top" Width="144" Height="26" Click="SendButton_Click"/>                                -->
-            <!--    <Label Grid.Column="4" Content="TCP/IP odebrane" Foreground="WhiteSmoke" HorizontalAlignment="Center" VerticalAlignment="Top" Height="24"  FontSize="10" FontWeight="Bold" Margin="0,-2,0,0"/>                                  -->
-            <!--    <Label Grid.Column="4" Content="TCP/IP wysłane" Foreground="WhiteSmoke" VerticalAlignment="Top" Height="24" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,43,0,0"/>                                    -->
-            <!--    <TextBlock x:Name="StatusLabelLeft" Grid.Column="6" VerticalAlignment="Top" HorizontalAlignment="Center" TextWrapping="Wrap" Text="Szukanie kontrolera..." TextAlignment="Center" FontSize="15" Foreground="Orange" Height="50" Width="163"/> -->
-            <!--    <TextBlock x:Name="StatusLabelRight" Grid.Column="6" VerticalAlignment="Top" HorizontalAlignment="Center" TextWrapping="Wrap" Text="Szukanie kontrolera..." TextAlignment="Center" FontSize="15" Foreground="Orange" Height="50" Width="163" Margin="0,50,0,0"/> -->
-            <TextBox x:Name="TextBoxToRead" Grid.Column="7" HorizontalAlignment="Center" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="144" MaxLength="20"             Margin="0,0,0,0"  IsHitTestVisible="False"/>
-            <TextBox x:Name="TextBoxToReadFromTerminal" Grid.Column="7" HorizontalAlignment="Center" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="144" MaxLength="20" Margin="0,22,0,0" IsHitTestVisible="False"/>
-            <TextBox x:Name="TextBoxToSend" Grid.Column="7" HorizontalAlignment="Center" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="144" MaxLength="20"             Margin="0,44,0,0"/>
-            <Button x:Name="SendButton" Grid.Column="7" Content="SEND" HorizontalAlignment="Center" Margin="0,66,0,0" VerticalAlignment="Top" Width="144" Height="26" Click="SendButton_Click"/>
-            <Button x:Name="JoyStatusRight" Grid.Column="9" IsHitTestVisible="False" Content="Joy Right" HorizontalAlignment="Center" Margin="0,64,0,0" VerticalAlignment="Top" Width="80" Height="26"/>
-            <Button x:Name="JoyStatusLeft" Grid.Column="9" IsHitTestVisible="False" Content="Joy Left" HorizontalAlignment="Center" Margin="0,13,0,0" VerticalAlignment="Top" Width="80" Height="26"/>
-            <Button x:Name="ButtonStart" Grid.Column="10" FontSize="30" Content="Start" Click="ButtonStart_Click" Background="Green"/>
-            <Button x:Name="Day_Night_Central_Status" Grid.Column="8" Content="Day/Night Central" HorizontalAlignment="Center" Margin="0,34,0,0" VerticalAlignment="Top" Width="126" Height="25" Background="Yellow" Click="Day_Night_Click_Central" />
-            <Button x:Name="Day_Night_Left_Status" Grid.Column="8" Content="Day/Night Left" HorizontalAlignment="Center" Margin="0,5,0,0" VerticalAlignment="Top" Width="126" Height="25" Background="Yellow" Click="Day_Night_Click_Left"/>
-            <Button x:Name="Day_Night_Right_Status" Grid.Column="8" Content="Day/Night Right" HorizontalAlignment="Center" Margin="0,64,0,0" VerticalAlignment="Top" Width="126" Height="25" Background="Yellow" Click="Day_Night_Click_Right"/>
-            <Label Grid.Column="6" Content="D20200" Foreground="WhiteSmoke" HorizontalAlignment="Left" VerticalAlignment="Top" Height="24" FontSize="10" FontWeight="Bold"/>
-            <Label Grid.Column="6" Content="D20202" Foreground="WhiteSmoke" HorizontalAlignment="Left" VerticalAlignment="Top" Height="24" FontSize="10" FontWeight="Bold" Margin="0,19,0,0"/>
-            <Label Grid.Column="6" Content="Dane do wysłania&#x0a;D202000"    Foreground="WhiteSmoke" HorizontalAlignment="Left" VerticalAlignment="Top" Height="34" FontSize="8"  FontWeight="Bold" Margin="0,38,0,0"/>
-            <Label x:Name="ModbusLabel" Grid.Column="6" Content="Modbus Conn." Foreground="WhiteSmoke" HorizontalAlignment="Left" VerticalAlignment="Top" Height="24" FontSize="10" FontWeight="Bold" Margin="0,67,0,0"/>
-            <Button x:Name="Modbus_Connected_2" Grid.Column="6" HorizontalAlignment="Left" Margin="76,69,0,0" VerticalAlignment="Top" Width="20" Height="20" Background="Yellow">
+            <Button x:Name="ButtonStart" 
+                    Grid.Column="11"
+                    FontSize="20"
+                    Margin="2,2,2,2"
+                    TextBlock.TextAlignment="Center" 
+                    Content="Połącz&#x0a;Kamery" 
+                    Click="ButtonStart_Click"
+                    Foreground="Aqua"
+                    Background="Black">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="10" 
+                                BorderBrush="Aqua" 
+                                BorderThickness="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <Button x:Name="Day_Night_Left_Status" 
+                    Grid.Column="8"
+                    FontSize="17"
+                    Margin="2,2,2,2"
+                    Content="Day/Night&#x0a;Left" 
+                    TextBlock.TextAlignment="Center" 
+                    Background="Black" 
+                    Foreground="Aqua"
+                    Click="Day_Night_Click_Left">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="10" 
+                                BorderBrush="Aqua" 
+                                BorderThickness="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <Button x:Name="Day_Night_Central_Status" 
+                    Grid.Column="9" 
+                    FontSize="17"
+                    Margin="2,2,2,2"
+                    Content="Day/Night&#x0a;Central"
+                    TextBlock.TextAlignment="Center" 
+                    Foreground="Aqua"
+                    Background="Black" 
+                    Click="Day_Night_Click_Central">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="10" 
+                                BorderBrush="Aqua" 
+                                BorderThickness="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
+            <Button x:Name="Day_Night_Right_Status" 
+                    Grid.Column="10" 
+                    FontSize="17"
+                    Margin="2,2,2,2"
+                    Content="Day/Night&#x0a;Right" 
+                    TextBlock.TextAlignment="Center" 
+                    Background="Black"
+                    Foreground="Aqua"
+                    Click="Day_Night_Click_Right">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="10" 
+                                BorderBrush="Aqua" 
+                                BorderThickness="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
+            <Label x:Name="ModbusLabel" Grid.Column="3" Content="Modbus Conn." Foreground="WhiteSmoke" HorizontalAlignment="Left" VerticalAlignment="Top" Height="24" FontSize="10" FontWeight="Bold" Margin="0,73,0,0"/>
+            <Button x:Name="Modbus_Connected_2" Grid.Column="3" HorizontalAlignment="Left" Margin="76,75,0,0" VerticalAlignment="Top" Width="20" Height="20" Background="Yellow">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}" CornerRadius="30" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"></Border>
                     </ControlTemplate>
                 </Button.Template>
             </Button>
+            <Button x:Name="PrzyciskSterownik_1_1" Grid.Column="3" Content ="1" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="5,2,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+            <Button x:Name="PrzyciskSterownik_1_2" Grid.Column="3" Content ="2" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="26,2,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+            <Button x:Name="PrzyciskSterownik_1_3" Grid.Column="3" Content ="3" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="46,2,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+            <Button x:Name="PrzyciskSterownik_1_4" Grid.Column="3" Content ="4" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="66,2,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+            <Button x:Name="PrzyciskSterownik_1_5" Grid.Column="3" Content ="5" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="86,2,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+
+            <Button x:Name="PrzyciskSterownik_2_1" Grid.Column="3" Content ="1" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="5,24,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+            <Button x:Name="PrzyciskSterownik_2_3" Grid.Column="3" Content ="3" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="46,24,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+            <Button x:Name="PrzyciskSterownik_2_5" Grid.Column="3" Content ="5" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="86,24,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+
+            <Button x:Name="PrzyciskSterownik_3_1" Grid.Column="3" Content ="1" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="5,46,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+            <Button x:Name="PrzyciskSterownik_3_2" Grid.Column="3" Content ="2" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="22,46,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+            <Button x:Name="PrzyciskSterownik_3_3" Grid.Column="3" Content ="3" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="38,46,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+            <Button x:Name="PrzyciskSterownik_3_4" Grid.Column="3" Content ="4" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="54,46,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+            <Button x:Name="PrzyciskSterownik_3_5" Grid.Column="3" Content ="5" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="70,46,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+            <Button x:Name="PrzyciskSterownik_3_6" Grid.Column="3" Content ="6" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="86,46,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
+
         </Grid>
     </Grid>
 </Window>

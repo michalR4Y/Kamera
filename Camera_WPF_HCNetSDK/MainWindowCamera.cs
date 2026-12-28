@@ -32,15 +32,13 @@ namespace Camera_WPF_HCNetSDK
     {
         private async void CameraPresenceControl(int cameraId, string cameraName)
         {
+            CHCNetSDK.CHCNet.NET_DVR_WORKSTATE_V30 struWorkState = new CHCNetSDK.CHCNet.NET_DVR_WORKSTATE_V30();
+            int nSize = Marshal.SizeOf(struWorkState);
+            IntPtr ptrWorkState = Marshal.AllocHGlobal(nSize);
+            Marshal.StructureToPtr(struWorkState, ptrWorkState, false);
+
             while (true)
             {
-                await Task.Delay(100); // Sprawdzaj co 100 milisekundę
-
-                CHCNetSDK.CHCNet.NET_DVR_WORKSTATE_V30 struWorkState = new CHCNetSDK.CHCNet.NET_DVR_WORKSTATE_V30();
-                int nSize = Marshal.SizeOf(struWorkState);
-                IntPtr ptrWorkState = Marshal.AllocHGlobal(nSize);
-                Marshal.StructureToPtr(struWorkState, ptrWorkState, false);
-
                 bool result = CHCNetSDK.CHCNet.NET_DVR_GetDVRWorkState_V30(cameraId, ptrWorkState);
                 uint errorCode = CHCNetSDK.CHCNet.NET_DVR_GetLastError();
 
@@ -97,6 +95,7 @@ namespace Camera_WPF_HCNetSDK
                         }));
                     }
                 }
+                await Task.Delay(1000); // Sprawdzaj co 100 milisekundę
             }
         }
 

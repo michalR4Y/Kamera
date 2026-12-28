@@ -83,9 +83,7 @@ namespace Camera_WPF_HCNetSDK
         }
         private async void Modbus_Communication(CancellationToken token)
         {
-            bool ControlsState = false;
             bool HeartBeat = true;
-            byte slaveId = 1; // ID urządzenia (Unit ID)
             ushort[] Local_Data_To_Send = new ushort[20];
             ushort counter = 0;
             while (true)
@@ -132,8 +130,7 @@ namespace Camera_WPF_HCNetSDK
                         Modbus_Connected_2.Background = System.Windows.Media.Brushes.Red;
                         ModbusLabel.Content = "Modbus Error";
                         ModbusLabel.Foreground = System.Windows.Media.Brushes.Red;
-                        SendButton.IsEnabled = false;
-                        ControlsState = false;
+//                        SendButton.IsEnabled = false;
                         writeModbusConnectedState();
                         Console.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss:fff}] Modbus: Exception");
                     });
@@ -150,8 +147,8 @@ namespace Camera_WPF_HCNetSDK
                 {
                     var factory = new ModbusFactory();
                     IModbusMaster ModbusMaster = factory.CreateMaster(client);
-                    ModbusMaster.Transport.ReadTimeout = 500; // Ustawienie limitu czasu odczytu na 1000 ms
-                    ModbusMaster.Transport.WriteTimeout = 500; // Ustawienie limitu czasu zapisu na 1000 ms
+                    ModbusMaster.Transport.ReadTimeout = 500; // Ustawienie limitu czasu odczytu na 500 ms
+                    ModbusMaster.Transport.WriteTimeout = 500; // Ustawienie limitu czasu zapisu na 500 ms
                     ModbusMaster.Transport.Retries = 3;
                     ushort[] Local_Data_To_Send = new ushort[6];
 
@@ -202,19 +199,47 @@ namespace Camera_WPF_HCNetSDK
                         ModbusMaster.Transport.WriteTimeout = 500; // Ustawienie limitu czasu zapisu na 1000 ms
                         ModbusMaster.Transport.Retries = 3;
 
+                        ushort[] rejestry_old = new ushort[4] { 0xff, 0xff, 0xff, 0xff };
+
                         while (true)
                         {
                             ushort[] rejestry = await ModbusMaster.ReadHoldingRegistersAsync(slaveId, adresStartowy, iloscRejestrów);
+
                             bool[] ModbusConnectedState = await ModbusMaster.ReadCoilsAsync(slaveId, 2, 1);
                             // Wyświetlenie danych w kontrolkach WPF (przykład)
                             await this.Dispatcher.InvokeAsync(() =>
                             {
-                                string tekstD20200 = rejestry[0].ToString();
-                                string tekstD20202 = rejestry[2].ToString();
-                                TextBoxToRead.Text = tekstD20200;
-                                TextBoxToReadFromTerminal.Text = tekstD20202;
+                                if (rejestry_old[0] != rejestry[0])
+                                {
+                                    if (rejestry[0] >= 0 && rejestry[0] < linijkiTekstuD20200.Count)
+                                    {
+                                        // Pobranie stringa o zmiennej długości i wyświetlenie w TextBoxie
+                                        TextBoxToReadD20200.Text = linijkiTekstuD20200[rejestry[0]];
+                                    }
+                                    else
+                                    {
+                                        TextBoxToReadD20200.Text = "Poza zakresem!";
+                                    }
+                                }
+                                if (rejestry_old[2] != rejestry[2])
+                                {
+                                    if (rejestry[2] >= 0 && rejestry[2] < linijkiTekstuD20202.Count)
+                                    {
+                                        // Pobranie stringa o zmiennej długości i wyświetlenie w TextBoxie
+                                        TextBoxToReadD20202.Text = linijkiTekstuD20202[rejestry[2]];
+                                    }
+                                    else
+                                    {
+                                        TextBoxToReadD20202.Text = "Poza zakresem!";
+                                    }
+                                }
+                                rejestry_old[0] = rejestry[0];
+                                rejestry_old[1] = rejestry[1];
+                                rejestry_old[2] = rejestry[2];
+                                rejestry_old[3] = rejestry[3];
+                                //TextBoxToReadFromTerminal.Text = tekstD20202;
                                 Modbus_Connected_2.Background = (ModbusConnectedState[0]) ? System.Windows.Media.Brushes.Yellow : System.Windows.Media.Brushes.BlueViolet;
-
+                          
                                 Modbus_Connected_2_Now = ModbusConnectedState[0];
 
                                 if ((Modbus_Connected_2_Now && !Modbus_Connected_2_Last) || (!Modbus_Connected_2_Now && Modbus_Connected_2_Last))
@@ -233,7 +258,7 @@ namespace Camera_WPF_HCNetSDK
                                 {
                                     ModbusLabel.Content = "Modbus Conn.";                                   // Każdy odczyt z modbus-a modyfikuje stan przycisku - TODO: Zmienić to bo niepotrzebnie zaśmieca program
                                     ModbusLabel.Foreground = System.Windows.Media.Brushes.WhiteSmoke;       // Każdy odczyt z modbus-a modyfikuje stan przycisku - TODO: Zmienić to bo niepotrzebnie zaśmieca program
-                                    SendButton.IsEnabled = true;
+//                                    SendButton.IsEnabled = true;
                                     ControlsState = true;
                                     Console.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss:fff}] ControlsState: false");
                                 }
@@ -249,7 +274,7 @@ namespace Camera_WPF_HCNetSDK
                         Modbus_Connected_2.Background = System.Windows.Media.Brushes.Red;
                         ModbusLabel.Content = "Modbus Error";
                         ModbusLabel.Foreground = System.Windows.Media.Brushes.Red;
-                        SendButton.IsEnabled = false;
+//                        SendButton.IsEnabled = false;
                         ControlsState = false;
                         writeModbusConnectedState();
                         Console.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss:fff}] Modbus: SocketException");
@@ -262,7 +287,7 @@ namespace Camera_WPF_HCNetSDK
                         Modbus_Connected_2.Background = System.Windows.Media.Brushes.Red;
                         ModbusLabel.Content = "Modbus Error";
                         ModbusLabel.Foreground = System.Windows.Media.Brushes.Red;
-                        SendButton.IsEnabled = false;
+//                        SendButton.IsEnabled = false;
                         ControlsState = false;
                         writeModbusConnectedState();
                         Console.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss:fff}] Modbus: TimeoutException");
@@ -275,7 +300,7 @@ namespace Camera_WPF_HCNetSDK
                         Modbus_Connected_2.Background = System.Windows.Media.Brushes.Red;
                         ModbusLabel.Content = "Modbus Error";
                         ModbusLabel.Foreground = System.Windows.Media.Brushes.Red;
-                        SendButton.IsEnabled = false;
+//                        SendButton.IsEnabled = false;
                         ControlsState = false;
                         writeModbusConnectedState();
                         Console.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss:fff}] Modbus: Exception");
