@@ -653,7 +653,7 @@ namespace Camera_WPF_HCNetSDK
                             string liczba_z = emsiMessagePGYR.read_z().ToString();
                             const float PI = 3.14159265358979323846f;
 
-                            double azymut = Math.Atan2(double.Parse(liczba_y), double.Parse(liczba_x)) * 180.0 / PI;
+                            double azymut = Math.Atan2(double.Parse(liczba_y), double.Parse(liczba_x)) * 180.0 / PI / 1;
                             if (azymut < 0)
                             {
                                 azymut += 360.0;
