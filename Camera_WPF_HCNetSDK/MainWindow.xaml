@@ -12,20 +12,20 @@
         Background="Black">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="803*"/>
-            <ColumnDefinition Width="49*"/>
-            <ColumnDefinition Width="338*"/>
+            <ColumnDefinition Width="100"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="100"/>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="50"/>
+            <RowDefinition Height="100"/>
             <RowDefinition Height="200*"/>
-            <RowDefinition Height="200*"/>
-            <RowDefinition Height="200*"/>
+            <RowDefinition Height="400"/>
             <RowDefinition Height="100"/>
         </Grid.RowDefinitions>
+
         <Image 
             x:Name="BigMainCamera"
-            Margin="0,0,0,0"
             Grid.RowSpan="3" Grid.Row="1"
             MouseLeftButtonDown="Image_BigMainCameraMouseLeftButtonDown" 
             Cursor="Hand" 
@@ -56,10 +56,25 @@
         <!-- Wiersz 1 z własnym podziałem -->
         <Grid Grid.Row="1" Grid.ColumnSpan="3">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="100"/>
                 <ColumnDefinition/>
-                <ColumnDefinition/>
-                <ColumnDefinition/>
+                <ColumnDefinition Width="100"/>
             </Grid.ColumnDefinitions>
+
+            <Canvas x:Name="MainCanvasLeft" Background="Gray" Grid.Column="0" Margin="5,25,0,0">
+                <Image x:Name="BackgroundImageLeft" Source="Icons/Siatka.png" Width="100" Height="100" Grid.Column="0"/>
+                <Canvas x:Name="CrosshairLeft" Width="20" Height="20" Margin="2,2,2,2">
+                    <Line X1="10" Y1="0" X2="10" Y2="20" Stroke="Red" StrokeThickness="2" />
+                    <Line X1="0" Y1="10" X2="20" Y2="10" Stroke="Red" StrokeThickness="2" />
+                </Canvas>
+            </Canvas>
+            <Canvas x:Name="MainCanvasRight" Background="LightGray" Grid.Column="2" Margin="-5,25,5,0">
+                <Image x:Name="BackgroundImageRight" Source="Icons/Siatka.png" Width="100" Height="100" Grid.Column="2"/>
+                <Canvas x:Name="CrosshairRight" Width="20" Height="20" Margin="2,2,2,2">
+                    <Line X1="10" Y1="0" X2="10" Y2="20" Stroke="Red" StrokeThickness="2" />
+                    <Line X1="0" Y1="10" X2="20" Y2="10" Stroke="Red" StrokeThickness="2" />
+                </Canvas>
+            </Canvas>
             <Border BorderBrush="Aqua"
                     BorderThickness="0"
                     HorizontalAlignment="Stretch" 
@@ -141,12 +156,217 @@
             <!--    <Border BorderBrush="Blue" BorderThickness="1" Margin="0,0,0,-100"/> -->
 
         </Grid>
-        <Grid Grid.Row="3" Grid.ColumnSpan="3">
+        <Grid Grid.Row="3" Grid.Column="0">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="100"/>
                 <ColumnDefinition/>
-                <ColumnDefinition/>
-                <ColumnDefinition/>
+                <ColumnDefinition Width="100"/>
             </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="100"/>
+            </Grid.RowDefinitions>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="0">
+                <TextBox x:Name="TextBoxToReadD20205" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="D20205"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="1">
+                <TextBox x:Name="TextBoxToReadD20206" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="D20206"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="2">
+                <TextBox x:Name="TextBoxToReadD20207" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="D20207"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="3">
+                <TextBox x:Name="TextBoxToReadD20208" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="D20208"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="4">
+                <TextBox x:Name="TextBoxToReadD20209" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="D20209"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="5">
+                <TextBox x:Name="TextBoxToReadD20210" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="D20210"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="6">
+                <TextBox x:Name="TextBoxToReadD20211" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="D20211"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="7">
+                <TextBox x:Name="TextBoxToReadD20212" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="D20212"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="8">
+                <TextBox x:Name="TextBoxToReadD20213" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="D20213"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="9">
+                <TextBox x:Name="TextBoxToReadD20214" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="D20214"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="10">
+                <Button x:Name="LEFT_ON_OFF" 
+                        Grid.Column="0"
+                        FontSize="17"
+                        Margin="2,2,2,2"
+                        Content="Lewa&#x0a;Kamera&#x0a;ON/OFF" 
+                        TextBlock.TextAlignment="Center" 
+                        Background="Black" 
+                        Foreground="Aqua"
+                        Click="Day_Night_Click_Left">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" 
+                                    CornerRadius="10" 
+                                    BorderBrush="Aqua" 
+                                    BorderThickness="3">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
             <Grid Margin="2,2,2,2" Grid.Column="2">
                 <Border BorderBrush="Aqua"
                    BorderThickness="0"
@@ -175,6 +395,246 @@
                     </TextBlock.LayoutTransform>
                 </TextBlock>
             </Grid>
+        </Grid>
+        <Grid Grid.Row="3" Grid.Column="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="100"/>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="100"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="100"/>
+            </Grid.RowDefinitions>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="0">
+                <TextBox x:Name="TextBoxToReadM20205" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="M20"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="1">
+                <TextBox x:Name="TextBoxToReadM21" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="M21"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="2">
+                <TextBox x:Name="TextBoxToReadM22" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="M22"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="3">
+                <TextBox x:Name="TextBoxToReadM23" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="M23"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="4">
+                <TextBox x:Name="TextBoxToReadM24" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="M24"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="5">
+                <TextBox x:Name="TextBoxToReadM25" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="M25"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="6">
+                <TextBox x:Name="TextBoxToReadM26" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="M26"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="7">
+                <TextBox x:Name="TextBoxToReadM27" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="M27"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="8">
+                <TextBox x:Name="TextBoxToReadM28" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="M28"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="9">
+                <TextBox x:Name="TextBoxToReadM29" 
+                     Grid.Column="0" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="M29"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="15" 
+                     BorderThickness="2"
+                     Margin="2,0,2,0" 
+                     IsHitTestVisible="False"/>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="0" Grid.Row="10">
+                <Button x:Name="LEFT_ON_OFF_2" 
+                        Grid.Column="0"
+                        FontSize="17"
+                        Margin="2,2,0,2"
+                        Content="Prawa&#x0a;Kamera&#x0a;ON/OFF" 
+                        TextBlock.TextAlignment="Center" 
+                        Background="Black" 
+                        Foreground="Aqua"
+                        Click="Day_Night_Click_Left" HorizontalAlignment="Left" Width="92">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" 
+                                    CornerRadius="10" 
+                                    BorderBrush="Aqua" 
+                                    BorderThickness="3">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+            <Grid Margin="2,2,2,2" Grid.Column="2">
+                <Border BorderBrush="Aqua"
+                   BorderThickness="0"
+                   HorizontalAlignment="Stretch" 
+                   VerticalAlignment="Stretch">
+                    <Image 
+                       x:Name="RightCameraSmall_"
+                       Margin="70,10,0,0"
+                       HorizontalAlignment="Stretch" 
+                       VerticalAlignment="Stretch"
+                       MouseLeftButtonDown="Image_RightCameraMouseLeftButtonDown" 
+                       Cursor="Hand"/>
+                </Border>
+                <TextBlock 
+                   x:Name="RightCameraError_"
+                   Text="R Error" 
+                   Height="85" 
+                   FontSize="60" 
+                   Foreground="Red" 
+                   Visibility="Collapsed"
+                   VerticalAlignment="Top" 
+                   Margin="53,17,125,0" 
+                   RenderTransformOrigin="0.476,0.504" >
+                    <TextBlock.LayoutTransform>
+                        <RotateTransform Angle="-20" />
+                    </TextBlock.LayoutTransform>
+                </TextBlock>
+            </Grid>
 
         </Grid>
         <Grid Grid.Row="4" Grid.ColumnSpan="3">
@@ -183,94 +643,88 @@
                 <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="350"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="100"/>
-                <ColumnDefinition Width="100"/>
-                <ColumnDefinition Width="500"/>
+                <ColumnDefinition Width="350"/>
                 <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="100"/>
             </Grid.ColumnDefinitions>
 
-            <!--            <Image Margin="5,5,5,5" Grid.Column="0" Source="Icons/KompasCopy.png" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>-->
-            <!--            <Image Margin="5,5,5,5" Grid.Column="3" Source="Icons/SztucznyHoryzont.png" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>-->
-
-            <!--            <Image Margin="5,5,5,5" Grid.Column="4" Source="{svg:SvgImage Source=/Icons/Kompas_svg.svg}" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"> -->
-            <!--    <Image.RenderTransform> -->
-            <!--        <TransformGroup> -->
-            <!-- 1. Obrót o 45 stopni -->
-            <!--            <RotateTransform x:Name="kompasObrot" Angle="0" /> -->
-            <!-- 2. Spłaszczenie w pionie (daje efekt patrzenia pod kątem) -->
-            <!--            <ScaleTransform ScaleY="0.6" /> -->
-            <!--        </TransformGroup> -->
-            <!--    </Image.RenderTransform> -->
-            <!--</Image> -->
-
-            <Canvas x:Name="MainCanvasLeft" Background="LightGray" Grid.Column="1" >
-                <Image x:Name="BackgroundImageLeft" Source="Icons/Siatka.png" Width="100" Height="100"/>
-                <Canvas x:Name="CrosshairLeft" Width="20" Height="20" Margin="1,1,1,1">
-                    <Line X1="10" Y1="0" X2="10" Y2="20" Stroke="Red" StrokeThickness="2" />
-                    <Line X1="0" Y1="10" X2="20" Y2="10" Stroke="Red" StrokeThickness="2" />
-                </Canvas>
-            </Canvas>
-            <Canvas x:Name="MainCanvasRight" Background="LightGray" Grid.Column="2" >
-                <Image x:Name="BackgroundImageRight" Source="Icons/Siatka.png" Width="100" Height="100"/>
-                <Canvas x:Name="CrosshairRight" Width="20" Height="20" Margin="1,1,1,1">
-                    <Line X1="10" Y1="0" X2="10" Y2="20" Stroke="Red" StrokeThickness="2" />
-                    <Line X1="0" Y1="10" X2="20" Y2="10" Stroke="Red" StrokeThickness="2" />
-                </Canvas>
-            </Canvas>
-            <TextBox x:Name="TextBoxToReadD20202" 
+            <TextBox x:Name="TextBoxToReadD20201" 
                      Grid.Column="4" 
                      Padding="-8" 
                      TextWrapping="Wrap" 
                      TextAlignment="Center"
-                     Text="Witam"
-                     VerticalContentAlignment="Top"
+                     Text="Witam 20201"
+                     VerticalContentAlignment="Center"
                      BorderBrush="Aqua" 
                      Background="Black"
                      Foreground="Aqua" 
                      MaxLength="100" 
                      FontSize="35" 
                      BorderThickness="2"
-                     Margin="10,56,0,5" 
+                     Margin="2,51,2,2" 
                      IsHitTestVisible="False" 
-                     Grid.ColumnSpan="4"/>
-            <!--            <TextBox x:Name="TextBoxToSend" Grid.Column="7" TextWrapping="Wrap" Text="" VerticalAlignment="Top" MaxLength="60" Margin="0,44,0,0"/> -->
-            <!--            <Button x:Name="SendButton" 
-                    Grid.Column="7" 
-                    Content="SEND" 
-                    HorizontalAlignment="Stretch" 
-                    Margin="0,66,0,0" 
-                    VerticalAlignment="Top" 
-                    Height="26" 
-                    Foreground="Blue"
-                    Background="Black"
-                    Click="SendButton_Click">
-                <Button.Template>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" 
-                                CornerRadius="10" 
-                                BorderBrush="Blue"
-                                BorderThickness="3">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Button.Template>
-            </Button>-->
-            <Button x:Name="JoyStatusLeft" Grid.Column="0" IsHitTestVisible="False" Content="Joy Left" Margin="5,0,5,0" VerticalAlignment="Top" Height="45"/>
-            <Button x:Name="JoyStatusRight" Grid.Column="0" IsHitTestVisible="False" Content="Joy Right" Margin="5,0,5,5" VerticalAlignment="Bottom" Height="45"/>
+                     Grid.ColumnSpan="3"/>
+            <TextBox x:Name="TextBoxToReadD20202" 
+                     Grid.Column="4" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="Witam_20202"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="35" 
+                     BorderThickness="2"
+                     Margin="2,2,2,51" 
+                     IsHitTestVisible="False"/>
+            <TextBox x:Name="TextBoxToReadD20203" 
+                     Grid.Column="5" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="Witam_20203"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="35" 
+                     BorderThickness="2"
+                     Margin="2,2,2,51" 
+                     IsHitTestVisible="False"/>
+            <TextBox x:Name="TextBoxToReadD20204" 
+                     Grid.Column="6" 
+                     Padding="-8" 
+                     TextWrapping="Wrap" 
+                     TextAlignment="Center"
+                     Text="Witam_20204"
+                     VerticalContentAlignment="Center"
+                     BorderBrush="Aqua" 
+                     Background="Black"
+                     Foreground="Aqua" 
+                     MaxLength="100" 
+                     FontSize="35" 
+                     BorderThickness="2"
+                     Margin="2,2,2,51" 
+                     IsHitTestVisible="False"/>
+            <!--<Button x:Name="JoyStatusLeft" Grid.Column="0" IsHitTestVisible="False" Content="Joy Left" Margin="5,0,5,0" VerticalAlignment="Top" Height="45"/>-->
+            <!--<Button x:Name="JoyStatusRight" Grid.Column="0" IsHitTestVisible="False" Content="Joy Right" Margin="5,0,5,5" VerticalAlignment="Bottom" Height="45"/>-->
 
-            <Button x:Name="ButtonStart" 
-                    Grid.Column="11"
-                    FontSize="20"
+            <Button x:Name="LED_LEFT_ON_OFF" 
+                    Grid.Column="0"
+                    FontSize="17"
                     Margin="2,2,2,2"
+                    Content="Prawe&#x0a;Oświetlenie" 
                     TextBlock.TextAlignment="Center" 
-                    Content="Połącz&#x0a;Kamery" 
-                    Click="ButtonStart_Click"
+                    Background="Black" 
                     Foreground="Aqua"
-                    Background="Black">
+                    Click="Day_Night_Click_Left">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}" 
@@ -282,11 +736,72 @@
                     </ControlTemplate>
                 </Button.Template>
             </Button>
-            <Button x:Name="Day_Night_Left_Status" 
-                    Grid.Column="8"
+            <Button x:Name="Day_Night_Left_Status_1" 
+                    Grid.Column="1"
                     FontSize="17"
                     Margin="2,2,2,2"
-                    Content="Day/Night&#x0a;Left" 
+                    Content="Lewa&#x0a;Kamera&#x0a;Dzień/Noc" 
+                    TextBlock.TextAlignment="Center" 
+                    Background="Black" 
+                    Foreground="Aqua"
+                    Click="Day_Night_Click_Left">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="10" 
+                                BorderBrush="Aqua" 
+                                BorderThickness="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <Button x:Name="Central_LED" 
+                    Grid.Column="2"
+                    FontSize="17"
+                    Margin="2,2,2,2"
+                    Content="Centralne&#x0a;Oświetlenie" 
+                    TextBlock.TextAlignment="Center" 
+                    Background="Black" 
+                    Foreground="Aqua"
+                    Click="Day_Night_Click_Left">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="10" 
+                                BorderBrush="Aqua" 
+                                BorderThickness="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <Button x:Name="Day_Night_Left_Status_3" 
+                    Grid.Column="3"
+                    FontSize="17"
+                    Margin="2,2,2,2"
+                    Content="Centralna&#x0a;Kamera&#x0a;Dzień/Noc" 
+                    TextBlock.TextAlignment="Center" 
+                    Background="Black" 
+                    Foreground="Aqua"
+                    Click="Day_Night_Click_Left">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="10" 
+                                BorderBrush="Aqua" 
+                                BorderThickness="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
+            <Button x:Name="Day_Night_Left_Status" 
+                    Grid.Column="7"
+                    FontSize="17"
+                    Margin="2,2,2,2"
+                    Content="Centralna&#x0a;Termowizja" 
                     TextBlock.TextAlignment="Center" 
                     Background="Black" 
                     Foreground="Aqua"
@@ -303,10 +818,10 @@
                 </Button.Template>
             </Button>
             <Button x:Name="Day_Night_Central_Status" 
-                    Grid.Column="9" 
+                    Grid.Column="8" 
                     FontSize="17"
                     Margin="2,2,2,2"
-                    Content="Day/Night&#x0a;Central"
+                    Content="Centralne&#x0a;Oświetlenie&#x0a;IR"
                     TextBlock.TextAlignment="Center" 
                     Foreground="Aqua"
                     Background="Black" 
@@ -324,10 +839,10 @@
             </Button>
 
             <Button x:Name="Day_Night_Right_Status" 
-                    Grid.Column="10" 
+                    Grid.Column="9" 
                     FontSize="17"
                     Margin="2,2,2,2"
-                    Content="Day/Night&#x0a;Right" 
+                    Content="Prawa&#x0a;Kamera&#x0a;Dzień/Noc" 
                     TextBlock.TextAlignment="Center" 
                     Background="Black"
                     Foreground="Aqua"
@@ -344,6 +859,26 @@
                 </Button.Template>
             </Button>
 
+            <Button x:Name="ButtonStart" 
+                    Grid.Column="10"
+                    FontSize="17"
+                    Margin="2,2,2,2"
+                    TextBlock.TextAlignment="Center" 
+                    Content="Lewe&#x0a;Oświetlenie" 
+                    Click="ButtonStart_Click"
+                    Foreground="Aqua"
+                    Background="Black">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="10" 
+                                BorderBrush="Aqua" 
+                                BorderThickness="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
             <Label x:Name="ModbusLabel" Grid.Column="3" Content="Modbus Conn." Foreground="WhiteSmoke" HorizontalAlignment="Left" VerticalAlignment="Top" Height="24" FontSize="10" FontWeight="Bold" Margin="0,73,0,0"/>
             <Button x:Name="Modbus_Connected_2" Grid.Column="3" HorizontalAlignment="Left" Margin="76,75,0,0" VerticalAlignment="Top" Width="20" Height="20" Background="Yellow">
                 <Button.Template>
@@ -352,6 +887,7 @@
                     </ControlTemplate>
                 </Button.Template>
             </Button>
+            <!--
             <Button x:Name="PrzyciskSterownik_1_1" Grid.Column="3" Content ="1" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="5,2,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
             <Button x:Name="PrzyciskSterownik_1_2" Grid.Column="3" Content ="2" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="26,2,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
             <Button x:Name="PrzyciskSterownik_1_3" Grid.Column="3" Content ="3" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="46,2,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
@@ -368,7 +904,7 @@
             <Button x:Name="PrzyciskSterownik_3_4" Grid.Column="3" Content ="4" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="54,46,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
             <Button x:Name="PrzyciskSterownik_3_5" Grid.Column="3" Content ="5" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="70,46,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
             <Button x:Name="PrzyciskSterownik_3_6" Grid.Column="3" Content ="6" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="86,46,0,0" VerticalAlignment="Top" Width="15" Height="20"/>
-
+        -->
         </Grid>
     </Grid>
 </Window>

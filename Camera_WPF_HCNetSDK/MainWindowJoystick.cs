@@ -33,7 +33,7 @@ namespace Camera_WPF_HCNetSDK
                     {
                         JoystickLeft = new Joystick(directInput, devices[0].InstanceGuid);
                         JoystickLeft.Acquire();
-                        JoyStatusLeft.Background = Brushes.Green;
+                        //JoyStatusLeft.Background = Brushes.Green;
                     }
                     else if (devices.Count == 2)
                     {
@@ -41,8 +41,8 @@ namespace Camera_WPF_HCNetSDK
                         JoystickRight.Acquire();
                         JoystickLeft = new Joystick(directInput, devices[0].InstanceGuid);
                         JoystickLeft.Acquire();
-                        JoyStatusRight.Background = Brushes.Green;
-                        JoyStatusLeft.Background = Brushes.Green;
+                        //JoyStatusRight.Background = Brushes.Green;
+                        //JoyStatusLeft.Background = Brushes.Green;
                     }
 
                     cts = new CancellationTokenSource();
@@ -50,14 +50,14 @@ namespace Camera_WPF_HCNetSDK
                 }
                 else
                 {
-                    JoyStatusRight.Background = Brushes.Orange;
-                    JoyStatusLeft.Background = Brushes.Orange;
+                    //JoyStatusRight.Background = Brushes.Orange;
+                    //JoyStatusLeft.Background = Brushes.Orange;
                 }
             }
             catch (Exception)
             {
-                JoyStatusRight.Content = "Błąd inicjalizacji.";
-                JoyStatusLeft.Content = "Błąd inicjalizacji.";
+                //JoyStatusRight.Content = "Błąd inicjalizacji.";
+                //JoyStatusLeft.Content = "Błąd inicjalizacji.";
                 Console.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss:fff}] JoystickLoop - Błąd inicjalizacji.\r\n");
             }
         }
@@ -87,14 +87,14 @@ namespace Camera_WPF_HCNetSDK
                         JoystickLeft.Poll();
                         stateLeft = JoystickLeft.GetCurrentState();
                         Dispatcher.Invoke(() => UpdateUILeft(stateLeft));
-                        Dispatcher.Invoke(() => UpdateButtonLeft(stateLeft));
+                        //Dispatcher.Invoke(() => UpdateButtonLeft(stateLeft));
                     }
                     if (JoystickRight != null)
                     {
                         JoystickRight.Poll();
                         stateRight = JoystickRight.GetCurrentState();
                         Dispatcher.Invoke(() => UpdateUIRight(stateRight));
-                        Dispatcher.Invoke(() => UpdateButtonRight(stateRight));
+                        //Dispatcher.Invoke(() => UpdateButtonRight(stateRight));
                     }
 
                     UpdateSendDataModbusByTCPIP(stateLeft, stateRight);
@@ -190,40 +190,40 @@ namespace Camera_WPF_HCNetSDK
 
         private void UpdateButtonLeft(JoystickState state)
         {
-            PrzyciskSterownik_1_1.Background = (state.Buttons[7] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
-            PrzyciskSterownik_1_2.Background = (state.Buttons[9] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
-            PrzyciskSterownik_1_3.Background = (state.Buttons[4] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
-            PrzyciskSterownik_1_4.Background = (state.Buttons[5] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
-            PrzyciskSterownik_1_5.Background = (state.Buttons[6] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
+            //PrzyciskSterownik_1_1.Background = (state.Buttons[7] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
+            //PrzyciskSterownik_1_2.Background = (state.Buttons[9] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
+            //PrzyciskSterownik_1_3.Background = (state.Buttons[4] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
+            //PrzyciskSterownik_1_4.Background = (state.Buttons[5] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
+            //PrzyciskSterownik_1_5.Background = (state.Buttons[6] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
         }
         private void UpdateButtonRight(JoystickState state)
         {
-            PrzyciskSterownik_2_1.Background = System.Windows.Media.Brushes.Green;
-            if (state.Buttons[8])
-            {
-                PrzyciskSterownik_2_1.Background = System.Windows.Media.Brushes.Fuchsia;
-            }
-            else if (state.Buttons[7])
-            {
-                PrzyciskSterownik_2_1.Background = System.Windows.Media.Brushes.Blue;
-            }
+            //PrzyciskSterownik_2_1.Background = System.Windows.Media.Brushes.Green;
+            //if (state.Buttons[8])
+            //{
+            //    PrzyciskSterownik_2_1.Background = System.Windows.Media.Brushes.Fuchsia;
+            //}
+            //else if (state.Buttons[7])
+            //{
+            //    PrzyciskSterownik_2_1.Background = System.Windows.Media.Brushes.Blue;
+            //}
 
-            PrzyciskSterownik_2_5.Background = System.Windows.Media.Brushes.Green;
-            if (state.Buttons[13])
-            {
-                PrzyciskSterownik_2_5.Background = System.Windows.Media.Brushes.Fuchsia;
-            }
-            else if (state.Buttons[14])
-            {
-                PrzyciskSterownik_2_5.Background = System.Windows.Media.Brushes.Blue;
-            }
+            //PrzyciskSterownik_2_5.Background = System.Windows.Media.Brushes.Green;
+            //if (state.Buttons[13])
+            //{
+            //    PrzyciskSterownik_2_5.Background = System.Windows.Media.Brushes.Fuchsia;
+            //}
+            //else if (state.Buttons[14])
+            //{
+            //    PrzyciskSterownik_2_5.Background = System.Windows.Media.Brushes.Blue;
+            //}
 
-            PrzyciskSterownik_3_1.Background = (state.Buttons[9] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
-            PrzyciskSterownik_3_2.Background = (state.Buttons[4] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
-            PrzyciskSterownik_3_3.Background = (state.Buttons[5] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
-            PrzyciskSterownik_3_4.Background = (state.Buttons[6] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
-            PrzyciskSterownik_3_5.Background = (state.Buttons[15] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
-            PrzyciskSterownik_3_6.Background = (state.Buttons[12] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
+            //PrzyciskSterownik_3_1.Background = (state.Buttons[9] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
+            //PrzyciskSterownik_3_2.Background = (state.Buttons[4] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
+            //PrzyciskSterownik_3_3.Background = (state.Buttons[5] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
+            //PrzyciskSterownik_3_4.Background = (state.Buttons[6] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
+            //PrzyciskSterownik_3_5.Background = (state.Buttons[15] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
+            //PrzyciskSterownik_3_6.Background = (state.Buttons[12] ? System.Windows.Media.Brushes.Fuchsia : System.Windows.Media.Brushes.Green);
         }
     }
 }
