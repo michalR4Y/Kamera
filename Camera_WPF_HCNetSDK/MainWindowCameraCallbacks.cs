@@ -256,7 +256,7 @@ namespace Camera_WPF_HCNetSDK
             Marshal.Copy(pBuf, rawBuffer2, 0, nSize);
             Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
-                if (!state_playing || LeftCameraWBMP == null)
+                if (!state_playing_left || LeftCameraWBMP == null)
                     return;
 
                 try
@@ -295,7 +295,7 @@ namespace Camera_WPF_HCNetSDK
             Marshal.Copy(pBuf, rawBuffer3, 0, nSize);
             Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
-                if (!state_playing || RightCameraWBMP == null)
+                if (!state_playing_right || RightCameraWBMP == null)
                     return;
 
                 try
@@ -584,7 +584,7 @@ namespace Camera_WPF_HCNetSDK
             Marshal.Copy(pBuf, rawBuffer2_HD, 0, nSize);
             Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
-                if (!state_playing || LeftCameraWBMP_HD == null)
+                if (!state_playing_left || LeftCameraWBMP_HD == null)
                     return;
 
                 try
@@ -622,7 +622,7 @@ namespace Camera_WPF_HCNetSDK
             Marshal.Copy(pBuf, rawBuffer3_HD, 0, nSize);
             Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
-                if (!state_playing || RightCameraWBMP_HD == null)
+                if (!state_playing_right || RightCameraWBMP_HD == null)
                     return;
 
                 try

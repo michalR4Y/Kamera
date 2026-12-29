@@ -48,6 +48,9 @@ namespace Camera_WPF_HCNetSDK
     public partial class MainWindow : Window
     {
         private bool state_playing;
+        private bool state_playing_left;
+        private bool state_playing_right;
+        private bool state_playing_termovision;
 
         public int CentralCamera_Id = -1;
         public int LeftCamera_Id = -1;
@@ -493,7 +496,145 @@ namespace Camera_WPF_HCNetSDK
             }
         }
 
-        private async void ButtonStart_Click(object sender, RoutedEventArgs e)
+        private async void ButtonMainCamera_Click(object sender, RoutedEventArgs e)
+        {
+            if (state_playing)
+            {
+                state_playing = false;
+                PlayM4_Stop(play_handle_Central_HD);
+                PlayM4_CloseStream(play_handle_Central_HD);
+                CHCNetSDK.CHCNet.NET_DVR_StopRealPlay(play_handle_Central_HD);
+                BigMainCamera.Visibility = Visibility.Hidden;
+                ButtonStart.Content = "Połącz Kamery";
+                ButtonStart.Background = System.Windows.Media.Brushes.Black;
+                ButtonStart.Foreground = System.Windows.Media.Brushes.Aqua;
+
+                cts_2?.Cancel();
+            }
+            else
+            {
+                state_playing = true;         
+                ButtonStart.Content = "Rozłącz Kamery";
+                ButtonStart.Background = System.Windows.Media.Brushes.Aqua;
+                ButtonStart.Foreground = System.Windows.Media.Brushes.Black;
+
+                if (CentralCamera_Id >= 0)
+                {
+                    play_handle_Central = CHCNetSDK.CHCNet.NET_DVR_RealPlay_V40(CentralCamera_Id, ref lpPreviewInfoCentralCamera_HD, RealDataCentralCamera_HD, pUserCentral_HD);
+                    BigMainCamera.Source = CentralCameraWBMP_HD;
+                    BigMainCamera.Visibility = Visibility.Visible;
+                }
+
+                _cts?.Dispose();
+                _cts = new CancellationTokenSource();
+                cts_2 = new CancellationTokenSource();
+                CancellationToken token = _cts.Token;
+            }
+        }
+
+        private async void ButtonLeftCamera_Click(object sender, RoutedEventArgs e)
+        {
+            if (state_playing_left)
+            {
+                state_playing_left = false;
+                PlayM4_Stop(play_handle_Left_HD);
+                PlayM4_CloseStream(play_handle_Left_HD);
+                CHCNetSDK.CHCNet.NET_DVR_StopRealPlay(play_handle_Left_HD);
+                LeftCameraSmall.Visibility = Visibility.Hidden;
+                Left_Camera_ON_OFF.Content = "Połącz\nKamerę";
+                Left_Camera_ON_OFF.Background = System.Windows.Media.Brushes.Black;
+                Left_Camera_ON_OFF.Foreground = System.Windows.Media.Brushes.Aqua;
+
+                cts_2?.Cancel();
+            }
+            else
+            {
+                state_playing_left = true;
+                Left_Camera_ON_OFF.Content = "Rozłącz\nKamerę";
+                Left_Camera_ON_OFF.Background = System.Windows.Media.Brushes.Aqua;
+                Left_Camera_ON_OFF.Foreground = System.Windows.Media.Brushes.Black;
+
+                if (CentralCamera_Id >= 0)
+                {
+                    play_handle_Left_HD = CHCNetSDK.CHCNet.NET_DVR_RealPlay_V40(LeftCamera_Id, ref lpPreviewInfoLeftCamera_HD, RealDataLeftCamera_HD, pUserLeft_HD);
+                    LeftCameraSmall.Source = LeftCameraWBMP_HD;
+                    LeftCameraSmall.Visibility = Visibility.Visible;
+                }
+
+                _cts?.Dispose();
+                _cts = new CancellationTokenSource();
+                cts_2 = new CancellationTokenSource();
+                CancellationToken token = _cts.Token;
+            }
+        }
+
+        private async void ButtonRightCamera_Click(object sender, RoutedEventArgs e)
+        {
+            if (state_playing_right)
+            {
+                state_playing_right = false;
+                PlayM4_Stop(play_handle_Right_HD);
+                PlayM4_CloseStream(play_handle_Right_HD);
+                CHCNetSDK.CHCNet.NET_DVR_StopRealPlay(play_handle_Right_HD);
+                RightCameraSmall.Visibility = Visibility.Hidden;
+                Right_Camera_ON_OFF.Content = "Połącz\nKamerę";
+                Right_Camera_ON_OFF.Background = System.Windows.Media.Brushes.Black;
+                Right_Camera_ON_OFF.Foreground = System.Windows.Media.Brushes.Aqua;
+
+                cts_2?.Cancel();
+            }
+            else
+            {
+                state_playing_right = true;
+                Right_Camera_ON_OFF.Content = "Rozłącz\nKamerę";
+                Right_Camera_ON_OFF.Background = System.Windows.Media.Brushes.Aqua;
+                Right_Camera_ON_OFF.Foreground = System.Windows.Media.Brushes.Black;
+
+                if (CentralCamera_Id >= 0)
+                {
+                    play_handle_Right_HD = CHCNetSDK.CHCNet.NET_DVR_RealPlay_V40(RightCamera_Id, ref lpPreviewInfoRightCamera_HD, RealDataRightCamera_HD, pUserRight_HD);
+                    RightCameraSmall.Source = RightCameraWBMP_HD;
+                    RightCameraSmall.Visibility = Visibility.Visible;
+                }
+
+                _cts?.Dispose();
+                _cts = new CancellationTokenSource();
+                cts_2 = new CancellationTokenSource();
+                CancellationToken token = _cts.Token;
+            }
+        }
+        private void ButtonCentralCameraTermovision(object sender, RoutedEventArgs e)
+        {
+            if(state_playing_termovision)
+            {
+                state_playing_termovision = false;
+                Termovision_On_Off.Content = "Termowizja\n Wyłączona";
+                Termovision_On_Off.Background = System.Windows.Media.Brushes.Black;
+                Termovision_On_Off.Foreground = System.Windows.Media.Brushes.Aqua;
+            }
+            else 
+            {
+                state_playing_termovision = true;
+                Termovision_On_Off.Content = "Termowizja\n Włączona";
+                Termovision_On_Off.Background = System.Windows.Media.Brushes.Aqua;
+                Termovision_On_Off.Foreground = System.Windows.Media.Brushes.Black;
+
+            }
+            play_handle_ThermoVision_HD = CHCNetSDK.CHCNet.NET_DVR_RealPlay_V40(CentralCamera_Id, ref lpPreviewInfoThermoVision_HD, RealDataThermoVision_HD, pUserThermoVision_HD);
+            CHCNetSDK.CHCNet.NET_DVR_StopRealPlay(play_handle_Central);
+            CHCNetSDK.CHCNet.NET_DVR_StopRealPlay(play_handle_Left);
+            CHCNetSDK.CHCNet.NET_DVR_StopRealPlay(play_handle_Right);
+            CHCNetSDK.CHCNet.NET_DVR_StopRealPlay(play_handle_ThermoVision);
+            BigMainCamera.Source = ThermoVisionWBMP_HD;
+            LeftCameraSmall.Visibility = Visibility.Collapsed;
+            RightCameraSmall.Visibility = Visibility.Collapsed;
+            CentralCameraSmall.Visibility = Visibility.Collapsed;
+            MainCamera.Visibility = Visibility.Collapsed;
+            BigMainCamera.Visibility = Visibility.Visible;
+        }
+
+
+        private async void ButtonStart_Click_Old(object sender, RoutedEventArgs e)
         {
             if (state_playing)
             {
@@ -501,7 +642,7 @@ namespace Camera_WPF_HCNetSDK
                 PlayM4_Stop(m_Port_Center_Camera);
                 PlayM4_Stop(m_Port_Left_Camera);
                 PlayM4_Stop(m_Port_Right_Camera);
-                
+
                 PlayM4_CloseStream(m_Port_Center_Camera_ThermoVision);
                 PlayM4_CloseStream(m_Port_Center_Camera);
                 PlayM4_CloseStream(m_Port_Left_Camera);
@@ -511,7 +652,7 @@ namespace Camera_WPF_HCNetSDK
                 CHCNetSDK.CHCNet.NET_DVR_StopRealPlay(play_handle_Central);
                 CHCNetSDK.CHCNet.NET_DVR_StopRealPlay(play_handle_Left);
                 CHCNetSDK.CHCNet.NET_DVR_StopRealPlay(play_handle_Right);
-                
+
                 PlayM4_Stop(m_Port_Center_Camera_HD);
                 PlayM4_CloseStream(m_Port_Center_Camera_HD);
                 CHCNetSDK.CHCNet.NET_DVR_StopRealPlay(play_handle_Central_HD);
@@ -544,7 +685,7 @@ namespace Camera_WPF_HCNetSDK
             }
             else
             {
-                state_playing = true;         
+                state_playing = true;
                 ButtonStart.Content = "Rozłącz\nKamery";
                 ButtonStart.Background = System.Windows.Media.Brushes.Aqua;
                 ButtonStart.Foreground = System.Windows.Media.Brushes.Black;
@@ -560,7 +701,7 @@ namespace Camera_WPF_HCNetSDK
                         CameraPresenceControl(CentralCamera_Id, "Kamera Centralna");
                     });
                 }
-                
+
                 if (CentralCamera_Id >= 0)
                 {
                     play_handle_Central = CHCNetSDK.CHCNet.NET_DVR_RealPlay_V40(CentralCamera_Id, ref lpPreviewInfoCentralCamera, RealDataCentralCamera, pUserCentral);
@@ -596,17 +737,9 @@ namespace Camera_WPF_HCNetSDK
                 _cts = new CancellationTokenSource();
                 cts_2 = new CancellationTokenSource();
                 CancellationToken token = _cts.Token;
-
-                //try
-                //{
-                //    await ReadDataFromDeviceAsync(DeviceIp, DevicePort, cts_2.Token);
-                //}
-                //catch (Exception ex)
-                //{
-                //    MessageBox.Show($"Błąd połączenia Kompas \r\n _ReadDataFromDeviceAsyn_: {ex.Message}");
-                //}
             }
         }
+
 
         // Główna metoda odczytująca dane asynchronicznie
         private async Task ReadDataFromDeviceAsync(string ip, int port, CancellationToken token)
@@ -914,6 +1047,7 @@ namespace Camera_WPF_HCNetSDK
                     Button_Day_Night_Central_LON = true;
                     Day_Night_Central_Status.Background = System.Windows.Media.Brushes.Aqua;
                     Day_Night_Central_Status.Foreground = System.Windows.Media.Brushes.Black;
+                    Day_Night_Central_Status.Content = "Centralna\nKamera\nNoc";
                 }
                 else
                 {
@@ -921,6 +1055,46 @@ namespace Camera_WPF_HCNetSDK
                     Button_Day_Night_Central_LON = false;
                     Day_Night_Central_Status.Foreground = System.Windows.Media.Brushes.Aqua;
                     Day_Night_Central_Status.Background = System.Windows.Media.Brushes.Black;
+                    Day_Night_Central_Status.Content = "Centralna\nKamera\nDzień";
+                }
+                Marshal.StructureToPtr(cameraParams, ptrCfg, false);
+
+                // 3. Zapisanie konfiguracji
+                if (NET_DVR_SetDVRConfig(CentralCamera_Id, 3369, 1, ptrCfg, (uint)nSize))
+                {
+                    // Sukces
+                }
+            }
+            Marshal.FreeHGlobal(ptrCfg);
+        }
+        private void Day_Night_Click_Central_2(object sender, RoutedEventArgs e)
+        {
+
+            NET_DVR_CAMERAPARAMCFG_EX cameraParams = new NET_DVR_CAMERAPARAMCFG_EX();
+            uint dwReturn = 0;
+            int nSize = Marshal.SizeOf(cameraParams);
+            IntPtr ptrCfg = Marshal.AllocHGlobal(nSize);
+
+            // 1. Pobranie konfiguracji dla danego kanału (np. 1)
+            if (NET_DVR_GetDVRConfig(CentralCamera_Id, 3368, 1, ptrCfg, (uint)nSize, ref dwReturn))
+            {
+                cameraParams = (NET_DVR_CAMERAPARAMCFG_EX)Marshal.PtrToStructure(ptrCfg, typeof(NET_DVR_CAMERAPARAMCFG_EX));
+
+                if (Button_Day_Night_Central_LON == false)
+                {
+                    cameraParams.struDayNight.byDayNightFilterType = 1;
+                    Button_Day_Night_Central_LON = true;
+                    Day_Night_Central_Status.Background = System.Windows.Media.Brushes.Aqua;
+                    Day_Night_Central_Status.Foreground = System.Windows.Media.Brushes.Black;
+                    Day_Night_Central_Status.Content = "Centralna\nKamera\nNoc";
+                }
+                else
+                {
+                    cameraParams.struDayNight.byDayNightFilterType = 0;
+                    Button_Day_Night_Central_LON = false;
+                    Day_Night_Central_Status.Foreground = System.Windows.Media.Brushes.Aqua;
+                    Day_Night_Central_Status.Background = System.Windows.Media.Brushes.Black;
+                    Day_Night_Central_Status.Content = "Centralna\nKamera\nDzień";
                 }
                 Marshal.StructureToPtr(cameraParams, ptrCfg, false);
 
@@ -952,6 +1126,7 @@ namespace Camera_WPF_HCNetSDK
                     Button_Day_Night_Left_LON = true;
                     Day_Night_Left_Status.Background = System.Windows.Media.Brushes.Aqua;
                     Day_Night_Left_Status.Foreground = System.Windows.Media.Brushes.Black;
+                    Day_Night_Left_Status.Content = "Lewa\nKamera\nNoc";
                 }
                 else
                 {
@@ -959,6 +1134,7 @@ namespace Camera_WPF_HCNetSDK
                     Button_Day_Night_Left_LON = false;
                     Day_Night_Left_Status.Background = System.Windows.Media.Brushes.Black;
                     Day_Night_Left_Status.Foreground = System.Windows.Media.Brushes.Aqua;
+                    Day_Night_Left_Status.Content = "Lewa\nKamera\nDzień";
                 }
                 Marshal.StructureToPtr(cameraParams, ptrCfg, false);
 
@@ -989,6 +1165,7 @@ namespace Camera_WPF_HCNetSDK
                     Button_Day_Night_Right_LON = true;
                     Day_Night_Right_Status.Background = System.Windows.Media.Brushes.Aqua;
                     Day_Night_Right_Status.Foreground = System.Windows.Media.Brushes.Black;
+                    Day_Night_Right_Status.Content = "Prawa\nKamera\nNoc";
                 }
                 else
                 {
@@ -996,6 +1173,7 @@ namespace Camera_WPF_HCNetSDK
                     Button_Day_Night_Right_LON = false;
                     Day_Night_Right_Status.Foreground = System.Windows.Media.Brushes.Aqua;
                     Day_Night_Right_Status.Background = System.Windows.Media.Brushes.Black;
+                    Day_Night_Right_Status.Content = "Prawa\nKamera\nDzień";
                 }
                 Marshal.StructureToPtr(cameraParams, ptrCfg, false);
 
